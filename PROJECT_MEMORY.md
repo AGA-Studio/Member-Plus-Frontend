@@ -42,9 +42,9 @@ Fuente: https://wiki.neyzt.org/doc/mvp-7JeVbQCyWI · **Estado en el wiki: "En ej
 El paso 2 del guion de la demo usa el Panel (pantalla 6): está construido aunque el MVP no lo liste en "Dentro".
 
 ### Fuera del MVP (no construir sin consultar)
-2 Registro de negocio (en la demo el alta va por `scripts/seed.py` del backend) · 5 Planes · 12 Dispositivos · 14 Plan y uso · portal del cliente · catálogo o inventario · canje de puntos · sucursales · app móvil · reportes · reconocimiento facial.
+12 Dispositivos · portal del cliente · catálogo o inventario · canje de puntos · sucursales · app móvil · reportes · reconocimiento facial.
 
-El MVP del wiki también deja fuera las pantallas 4, 11 y 13; se construyeron entre el 18 y el 21 nov 2026 (ver sección 3).
+El MVP del wiki también deja fuera las pantallas 2, 4, 5, 11, 13 y 14. Ya están construidas (4, 11 y 13 entre el 18 y el 21 nov 2026; 2, 5 y 14 desde el 26; ver sección 3). La demo no depende de 2, 5 y 14: el alta de la demo va por `scripts/seed.py` del backend.
 
 ### Hitos (propuestos)
 | Hito | Fechas | Lo que toca al frontend |
@@ -208,7 +208,7 @@ Empleado entra a Caja → lee el QR con el lector o la webcam (o teclea el códi
 - Identificación en caja por QR o tecleo del código.
 - Auth: JWT en cookie httpOnly + Argon2id.
 - Repositorios separados; hosting en Coolify; datos de demo con dos negocios.
-- **Alta de negocio** (24 nov 2026): registro directo, sin aprobación manual. Se implementa después de la defensa; la demo sigue con `scripts/seed.py`. El 25 nov 2026 el frontend cambió el «sin auto-login»: tras el alta inicia sesión solo, por el mismo endpoint de login. Detalle: https://wiki.neyzt.org/doc/registro-de-negocios-decision-Z5dzocmJW2
+- **Alta de negocio** (24 nov 2026): registro directo, sin aprobación manual. La pantalla está en `main` desde el 26 nov 2026 y el registro público va apagado (`REGISTRATION_ENABLED`); la demo sigue con `scripts/seed.py`. El 25 nov 2026 el frontend cambió el «sin auto-login»: tras el alta inicia sesión solo, por el mismo endpoint de login. Detalle: https://wiki.neyzt.org/doc/registro-de-negocios-decision-Z5dzocmJW2
 - **Planes y cobro** (25 nov 2026): planes con límites y cobro manual, sin pasarela. El 26 nov 2026 el equipo aprobó que el administrador cambie su plan desde Plan y uso y que el registro y ese cambio muestren un pago simulado (falta registrarlo en el wiki). Detalle: https://wiki.neyzt.org/doc/decisiones-por-validar-vIwlwjifkU
 - **Agente de IA para admins** (23 nov 2026): Opencode Go, solo lectura. El chat del frontend está en `main` desde el 27 nov 2026; encenderlo en producción (`AI_ENABLED`) sigue por decidir. Detalle: https://wiki.neyzt.org/doc/agente-de-ia-para-admins-decision-aGmbmY8PiA
 
