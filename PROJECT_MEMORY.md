@@ -210,7 +210,7 @@ Empleado entra a Caja → lee el QR con el lector o la webcam (o teclea el códi
 - Repositorios separados; hosting en Coolify; datos de demo con dos negocios.
 - **Alta de negocio** (24 nov 2026): registro directo, sin aprobación manual. Se implementa después de la defensa; la demo sigue con `scripts/seed.py`. El 25 nov 2026 el frontend cambió el «sin auto-login»: tras el alta inicia sesión solo, por el mismo endpoint de login. Detalle: https://wiki.neyzt.org/doc/registro-de-negocios-decision-Z5dzocmJW2
 - **Planes y cobro** (25 nov 2026): planes con límites y cobro manual, sin pasarela. El 26 nov 2026 el equipo aprobó que el administrador cambie su plan desde Plan y uso y que el registro y ese cambio muestren un pago simulado (falta registrarlo en el wiki). Detalle: https://wiki.neyzt.org/doc/decisiones-por-validar-vIwlwjifkU
-- **Agente de IA para admins** (23 nov 2026): Opencode Go, solo lectura. Después de la defensa. Detalle: https://wiki.neyzt.org/doc/agente-de-ia-para-admins-decision-aGmbmY8PiA
+- **Agente de IA para admins** (23 nov 2026): Opencode Go, solo lectura. El chat del frontend está en `main` desde el 27 nov 2026; encenderlo en producción (`AI_ENABLED`) sigue por decidir. Detalle: https://wiki.neyzt.org/doc/agente-de-ia-para-admins-decision-aGmbmY8PiA
 
 ### Abiertas (no están aprobadas)
 - **Verificación de correo en el registro:** la decisión actual no la incluye.

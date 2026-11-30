@@ -4,7 +4,8 @@ Lo que un cambio no puede romper, en una página.
 
 Este archivo lo lee `scripts/review_pr.py`, que comenta los PRs automáticamente. **No es la fuente de verdad**: manda el wiki (`wiki.neyzt.org`, colección `9no`) y, para diseño, `BRAND.md`. Si aquí dice una cosa y ellos otra, ganan ellos y esto se corrige.
 
-> Última sincronización: **26 de noviembre de 2026**.
+> Última sincronización: **29 de noviembre de 2026**.
+> El 29 nov 2026, solo en este punto: el chat del agente de IA salió de «fuera del alcance» porque ya está en `main`; encenderlo en producción sigue por decidir.
 > El 26 nov 2026: se registraron los cuatro roles y el regreso del despliegue a la app única, las pantallas 2, 5 y 14 pasaron a construidas y el pago simulado y el cambio de plan por el administrador quedaron aprobados por el equipo (falta registrarlo en el wiki).
 > El 24 nov 2026: las pantallas 4, 11 y 13 ya construidas salieron de «fuera del alcance», el alta de negocio pasó a decisión cerrada y el despliegue dejó de usar webhook.
 > El 25 nov 2026, solo en estos dos puntos: planes y cobro pasó a decisión cerrada y el alta de negocio inicia sesión automáticamente.
@@ -35,6 +36,7 @@ Un PR no las contradice. Si de verdad hay que cambiarlas, se cambia primero la c
 | Alta de negocio | Registro directo sin aprobación (24 nov 2026). Tras el alta se inicia sesión automáticamente (25 nov 2026, [Registro de negocios: decisión](https://wiki.neyzt.org/doc/registro-de-negocios-decision-Z5dzocmJW2), paso 4 del flujo). La demo del 3 de diciembre sigue con `seed.py` y el registro público va apagado (`REGISTRATION_ENABLED`) | La pantalla 2 está en `main` desde el 26 nov 2026, con aviso corto de privacidad sobre la casilla. El inicio automático usa `/api/v1/auth/login` con un token nuevo de Turnstile; si falla, manda a `/login?correo=` |
 | Planes y cobro | Planes con límites y cobro manual, sin pasarela; al registrarse, prueba de 30 días del plan Negocio. La plataforma asigna el plan y, aprobado por el equipo el 26 nov 2026, el administrador puede cambiarlo desde Plan y uso con un pago simulado ([especificación](https://wiki.neyzt.org/doc/cambio-de-plan-desde-el-panel-especificacion-para-el-backend-Y2hq28pCoX)). Casilla marcada el 25 nov 2026 en [Decisiones por validar](https://wiki.neyzt.org/doc/decisiones-por-validar-vIwlwjifkU) | Los planes y límites se leen de la API, nunca fijos en el código; el front no cobra y el pago simulado lo dice en pantalla. El cambio por el administrador depende de `PLAN_SELF_SERVICE_ENABLED`, apagado por defecto: sin él, el botón no se muestra. Los nombres se traducen por su clave, con el del API como respaldo |
 | Roles | Cuatro: plataforma, administrador, encargado (`manager`) y empleado. El encargado tiene caja, clientes e historial, sin configuración (25 nov 2026, [Decisiones por validar](https://wiki.neyzt.org/doc/decisiones-por-validar-vIwlwjifkU)) | El front resuelve por rol en `src/lib/roles.ts`, no por la lista `permissions` de `/auth/me`; las páginas y las acciones lo validan en el servidor |
+| Agente de IA | Opencode Go, solo lectura y solo para el administrador; una conversación por pestaña, que no se retoma ([Agente de IA para admins: decisión](https://wiki.neyzt.org/doc/agente-de-ia-para-admins-decision-aGmbmY8PiA)) | El chat está en `main` (`src/features/assistant/`) y llama `POST /api/v1/chat/send`. El API lo trae apagado (`AI_ENABLED`): sin él, el chat dice que no está disponible |
 | Servicios de terceros | Cloudflare Turnstile en el login (encendido en producción), Cloudflare R2 para imágenes, Backblaze B2 para respaldos | Widget en `features/auth/turnstile-widget.tsx`; las llaves viven solo en Coolify, nunca en el repo |
 
 ### Violaciones conocidas
@@ -61,9 +63,9 @@ Un PR no las resuelve: si el cambio las toca, se pide la decisión y no se asume
 
 ## 3. Fuera del alcance de lo que se construye ahora
 
-Pantalla **12** (dispositivos) · chat del agente de IA (después de la defensa) · catálogo, artículos o inventario · canje de puntos · portal del cliente · sucursales · app móvil · reportes · reconocimiento facial y cualquier otro uso biométrico.
+Pantalla **12** (dispositivos) · catálogo, artículos o inventario · canje de puntos · portal del cliente · sucursales · app móvil · reportes · reconocimiento facial y cualquier otro uso biométrico.
 
-Las pantallas construidas son: **1** login, **6** panel, **7** clientes, **8** ficha del cliente (la alta de membresía y la hoja de tarjetas con QR viven en clientes; la pantalla **9** de membresías se eliminó), **10** niveles, **11** usuarios, **13** configuración, **15** movimientos, **16** caja, **17** registrar compra y **18** comprobante, más **3** (negocios) y **4** (detalle, con suspender y reactivar) para la plataforma. También están **2** (registro de negocio), **5** (planes) y **14** (plan y uso); la demo del 3 de diciembre no depende de ellas.
+Las pantallas construidas son: **1** login, **6** panel, **7** clientes, **8** ficha del cliente (la alta de membresía y la hoja de tarjetas con QR viven en clientes; la pantalla **9** de membresías se eliminó), **10** niveles, **11** usuarios, **13** configuración, **15** movimientos, **16** caja, **17** registrar compra y **18** comprobante, más **3** (negocios) y **4** (detalle, con suspender y reactivar) para la plataforma. También están **2** (registro de negocio), **5** (planes) y **14** (plan y uso); la demo del 3 de diciembre no depende de ellas. El asistente de IA del administrador también está construido y la demo tampoco depende de él.
 
 ## 4. Reglas con número
 
