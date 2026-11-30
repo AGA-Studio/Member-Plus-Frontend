@@ -20,13 +20,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const instant = false;
 
-export default async function RegisterPage() {
+type RegisterPageProps = {
+  searchParams: Promise<{ plan?: string | string[] }>;
+};
+
+export default async function RegisterPage({ searchParams }: RegisterPageProps) {
   await connection();
   const user = await getSessionUser();
   if (user) redirect(roleHomePaths[user.role]);
 
   const t = await getTranslations("registration");
   const plans = await fetchSignUpPlans();
+  const { plan } = await searchParams;
 
   return (
     <RegistrationLayout>
@@ -35,7 +40,11 @@ export default async function RegisterPage() {
         <p className="text-base text-muted">{t("subtitle")}</p>
       </div>
       {plans.length > 0 ? (
-        <RegisterForm plans={plans} turnstileSiteKey={process.env.TURNSTILE_SITEKEY ?? ""} />
+        <RegisterForm
+          plans={plans}
+          turnstileSiteKey={process.env.TURNSTILE_SITEKEY ?? ""}
+          initialPlanKey={typeof plan === "string" ? plan : undefined}
+        />
       ) : (
         <EmptyState
           icon={CloudOff}

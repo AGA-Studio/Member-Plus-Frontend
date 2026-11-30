@@ -18,13 +18,13 @@ const validValues: RegistrationValues = {
 };
 
 describe("canSignUpFor", () => {
-  it("offers free plans and plans with a trial", () => {
-    expect(canSignUpFor({ priceCents: 0, trialDays: 0 })).toBe(true);
-    expect(canSignUpFor({ priceCents: 39_900, trialDays: 30 })).toBe(true);
+  it("offers the free and business plans", () => {
+    expect(canSignUpFor({ key: "free" })).toBe(true);
+    expect(canSignUpFor({ key: "business" })).toBe(true);
   });
 
-  it("leaves out paid plans without a trial", () => {
-    expect(canSignUpFor({ priceCents: 19_900, trialDays: 0 })).toBe(false);
+  it("keeps the counter plan hidden", () => {
+    expect(canSignUpFor({ key: "counter" })).toBe(false);
   });
 });
 
