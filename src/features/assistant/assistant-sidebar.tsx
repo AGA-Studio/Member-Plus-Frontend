@@ -2,12 +2,10 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, type ComponentProps } from "react";
+import { useEffect, useRef } from "react";
 import { cx } from "@/lib/cx";
-import { AssistantHistory } from "./assistant-history";
+import { AssistantMenu, type AssistantMenuProps } from "./assistant-menu";
 import { AssistantOrb } from "./assistant-orb";
-
-type HistoryProps = ComponentProps<typeof AssistantHistory>;
 
 function Glows() {
   return (
@@ -21,7 +19,7 @@ function Glows() {
   );
 }
 
-export function AssistantRail(props: HistoryProps) {
+export function AssistantRail(props: AssistantMenuProps) {
   const t = useTranslations("assistant");
 
   return (
@@ -31,17 +29,17 @@ export function AssistantRail(props: HistoryProps) {
         <AssistantOrb />
         <p className="truncate font-display text-subheading font-bold">{t("title")}</p>
       </div>
-      <AssistantHistory {...props} />
+      <AssistantMenu {...props} />
     </aside>
   );
 }
 
-type AssistantDrawerProps = HistoryProps & {
+type AssistantDrawerProps = AssistantMenuProps & {
   open: boolean;
   onClose: () => void;
 };
 
-export function AssistantDrawer({ open, onClose, ...history }: AssistantDrawerProps) {
+export function AssistantDrawer({ open, onClose, ...menu }: AssistantDrawerProps) {
   const t = useTranslations("assistant");
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -60,7 +58,7 @@ export function AssistantDrawer({ open, onClose, ...history }: AssistantDrawerPr
         )}
       />
       <aside
-        aria-label={t("history")}
+        aria-label={t("menu")}
         className={cx(
           "absolute inset-y-0 left-0 isolate flex w-80 max-w-5/6 flex-col gap-4 overflow-clip rounded-r-xl bg-brand-950 p-4 text-white shadow-lg transition-[translate] duration-250 ease-drawer",
           !open && "-translate-x-full",
@@ -74,13 +72,13 @@ export function AssistantDrawer({ open, onClose, ...history }: AssistantDrawerPr
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label={t("closeHistory")}
+            aria-label={t("closeMenu")}
             className="flex size-11 shrink-0 items-center justify-center rounded-md text-ink-300 transition-[background-color,color,transform] duration-150 ease-out hover:bg-white/10 hover:text-white active:scale-97"
           >
             <X aria-hidden strokeWidth={1.75} className="size-5" />
           </button>
         </div>
-        <AssistantHistory {...history} />
+        <AssistantMenu {...menu} />
       </aside>
     </div>
   );

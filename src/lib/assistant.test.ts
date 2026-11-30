@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildHistory,
-  chatReducer,
-  conversationTitle,
   countWords,
-  emptyChatState,
   limitBlocks,
   messageMaxLength,
   parseInline,
@@ -12,7 +9,6 @@ import {
   revealStep,
   toAssistantFailure,
   type AssistantMessage,
-  type ChatAction,
 } from "./assistant";
 
 function message(index: number, content = `mensaje ${index}`): AssistantMessage {
@@ -109,93 +105,5 @@ describe("limitBlocks", () => {
   it("leaves out what has not started and keeps everything at the end", () => {
     expect(limitBlocks(blocks, 4).map((block) => block.kind)).toEqual(["paragraph", "list"]);
     expect(limitBlocks(blocks, 100)).toEqual(blocks);
-  });
-});
-
-describe("conversationTitle", () => {
-  it("flattens spaces and cuts long questions", () => {
-    expect(conversationTitle("  Hola\n\n mundo ")).toBe("Hola mundo");
-    expect(conversationTitle("a".repeat(120))).toHaveLength(80);
-  });
-});
-
-describe("chatReducer", () => {
-  const run = (...actions: ChatAction[]) => actions.reduce(chatReducer, emptyChatState);
-  const asked = (conversationId: string, index: number): ChatAction => ({
-    type: "asked",
-    conversationId,
-    message: { ...message(index), fresh: true },
-    at: index,
-  });
-  const replied = (conversationId: string, index: number): ChatAction => ({
-    type: "replied",
-    conversationId,
-    message: { ...message(index), fresh: true },
-    sessionId: `session-${conversationId}`,
-    at: index,
-  });
-
-  it("creates a conversation with the first question and keeps the latest on top", () => {
-    const state = run(asked("a", 0), asked("b", 2));
-
-    expect(state.activeId).toBe("b");
-    expect(state.conversations.map((conversation) => conversation.id)).toEqual(["b", "a"]);
-    expect(state.conversations[0]).toMatchObject({ title: "mensaje 2", pending: true, failure: null, sessionId: null });
-  });
-
-  it("puts an answer in its own conversation without changing the open one", () => {
-    const state = run(asked("a", 0), asked("b", 2), replied("a", 3));
-
-    expect(state.activeId).toBe("b");
-    expect(state.conversations.map((conversation) => conversation.id)).toEqual(["a", "b"]);
-    expect(state.conversations[0]).toMatchObject({ pending: false, sessionId: "session-a" });
-    expect(state.conversations[0].messages).toHaveLength(2);
-    expect(state.conversations[1].pending).toBe(true);
-  });
-
-  it("keeps the title and session on follow-ups and stops animating old messages", () => {
-    const state = run(asked("a", 0), replied("a", 1), asked("a", 2));
-
-    expect(state.conversations[0]).toMatchObject({ title: "mensaje 0", sessionId: "session-a" });
-    expect(state.conversations[0].messages.map((entry) => entry.fresh)).toEqual([false, false, true]);
-  });
-
-  it("records a failure and clears it on retry", () => {
-    const failed = run(asked("a", 0), { type: "failed", conversationId: "a", failure: "offline" });
-
-    expect(failed.conversations[0]).toMatchObject({ pending: false, failure: "offline" });
-    expect(chatReducer(failed, { type: "retried", conversationId: "a" }).conversations[0]).toMatchObject({
-      pending: true,
-      failure: null,
-    });
-  });
-
-  it("switches between conversations and a new one", () => {
-    const state = run(asked("a", 0), asked("b", 2));
-
-    expect(chatReducer(state, { type: "selected", conversationId: "a" }).activeId).toBe("a");
-    expect(chatReducer(state, { type: "selected", conversationId: null }).activeId).toBeNull();
-    expect(chatReducer(state, { type: "selected", conversationId: "z" }).activeId).toBeNull();
-  });
-
-  it("removes a conversation and leaves a new one open only if it was the open one", () => {
-    const state = run(asked("a", 0), asked("b", 2));
-
-    expect(chatReducer(state, { type: "removed", conversationId: "a" }).activeId).toBe("b");
-    expect(chatReducer(state, { type: "removed", conversationId: "b" })).toMatchObject({ activeId: null });
-    expect(chatReducer(state, { type: "removed", conversationId: "b" }).conversations).toHaveLength(1);
-  });
-
-  it("ignores an answer for a removed conversation", () => {
-    const state = run(asked("a", 0), { type: "removed", conversationId: "a" }, replied("a", 1));
-
-    expect(state.conversations).toEqual([]);
-  });
-
-  it("marks one message as shown and empties everything", () => {
-    const state = run(asked("a", 0), { type: "shown", messageId: "0" });
-
-    expect(state.conversations[0].messages[0].fresh).toBe(false);
-    expect(chatReducer(state, { type: "cleared" })).toEqual(emptyChatState);
   });
 });

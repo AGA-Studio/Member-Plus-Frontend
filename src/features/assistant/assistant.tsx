@@ -5,21 +5,21 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { AssistantMark } from "./assistant-mark";
 import { AssistantPanel } from "./assistant-panel";
-import { useAssistantChats } from "./use-assistant-chats";
+import { useAssistantChat } from "./use-assistant-chat";
 
-export function Assistant({ userName }: { userName: string }) {
+export function Assistant() {
   const t = useTranslations("assistant");
   const router = useRouter();
-  const chat = useAssistantChats();
-  const { sessionExpired, clear } = chat;
+  const chat = useAssistantChat();
+  const { failure, reset } = chat;
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!sessionExpired) return;
+    if (failure !== "sessionExpired") return;
 
-    clear();
+    reset();
     router.replace("/login?toast=sessionExpired");
-  }, [sessionExpired, clear, router]);
+  }, [failure, reset, router]);
 
   return (
     <>
@@ -33,7 +33,7 @@ export function Assistant({ userName }: { userName: string }) {
       >
         <AssistantMark className="size-6" />
       </button>
-      <AssistantPanel open={open} userName={userName} chat={chat} onClose={() => setOpen(false)} />
+      <AssistantPanel open={open} chat={chat} onClose={() => setOpen(false)} />
     </>
   );
 }

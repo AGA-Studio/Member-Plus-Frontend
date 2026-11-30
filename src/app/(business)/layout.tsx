@@ -49,7 +49,7 @@ export default async function BusinessLayout({ children }: LayoutProps<"/">) {
             <BottomNav role={user.role} />
           </Reveal>
         </div>
-        {assisted ? <Assistant key={user.id} userName={user.fullName.split(" ")[0]} /> : null}
+        {assisted ? <Assistant key={user.id} /> : null}
       </div>
     </ViewerRoleProvider>
   );

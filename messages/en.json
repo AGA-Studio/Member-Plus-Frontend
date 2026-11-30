@@ -1232,8 +1232,6 @@
     "subtitle": "Your business data",
     "close": "Close the assistant",
     "newChat": "New conversation",
-    "greeting": "Hi, <accent>{name}</accent>",
-    "intro": "Ask me about your customers, transactions and levels. I only read; I change nothing.",
     "suggestions": {
       "customers": "How many active customers do I have?",
       "expiring": "How many memberships are about to expire?",
@@ -1263,30 +1261,13 @@
     },
     "readOnly": "Read only: I change nothing in your business.",
     "quickQuestions": "Quick questions",
-    "hints": {
-      "customers": "How many are active today",
-      "expiring": "Who you should remind",
-      "movements": "The latest charges",
-      "tiers": "Discounts, points and cashback"
-    },
-    "chips": {
-      "customers": "Active customers",
-      "expiring": "Expiring",
-      "movements": "Transactions",
-      "tiers": "Levels"
-    },
-    "history": "Conversations",
-    "historyEmpty": "Your conversations will show up here.",
-    "historyNote": "Conversations are deleted when you reload or sign out.",
-    "openHistory": "View conversations",
-    "closeHistory": "Close conversations",
-    "answering": "Answering",
-    "noAnswer": "No answer",
-    "deleteChat": "Delete the conversation {title}",
-    "deleteTitle": "Delete conversation",
-    "deleteBody": "“{title}” is deleted. It cannot be recovered.",
-    "deleteKeep": "Keep it",
-    "deleteConfirm": "Delete",
-    "deleted": "Conversation deleted"
+    "historyNote": "The conversation is deleted when you reload or sign out.",
+    "menu": "Assistant options",
+    "openMenu": "View quick questions",
+    "closeMenu": "Close quick questions",
+    "newChatTitle": "Start a new conversation",
+    "newChatBody": "This conversation is deleted. It cannot be recovered.",
+    "newChatKeep": "Keep it",
+    "newChatConfirm": "Delete and start"
   }
 }

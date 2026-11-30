@@ -5,8 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import { messageMaxLength } from "@/lib/assistant";
 import { cx } from "@/lib/cx";
-import { suggestions } from "./suggestions";
-import type { AssistantChat } from "./use-assistant-chats";
+import type { AssistantChat } from "./use-assistant-chat";
 
 const counterThreshold = messageMaxLength - 200;
 
@@ -47,23 +46,6 @@ export function AssistantComposer({ chat, inputRef }: AssistantComposerProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-cashier flex-col gap-2 px-4 pt-1 pb-4">
-      {chat.messages.length > 0 ? (
-        <ul aria-label={t("quickQuestions")} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1">
-          {suggestions.map(({ key, icon: Icon }) => (
-            <li key={key} className="shrink-0 transition-[opacity,translate] duration-250 ease-out starting:translate-y-2 starting:opacity-0">
-              <button
-                type="button"
-                disabled={chat.pending}
-                onClick={() => chat.send(t(`suggestions.${key}`))}
-                className="flex h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm whitespace-nowrap text-foreground shadow-xs transition-[background-color,border-color,opacity,transform] duration-150 ease-out hover:border-primary hover:bg-primary-soft active:scale-97 disabled:pointer-events-none disabled:opacity-50"
-              >
-                <Icon aria-hidden strokeWidth={1.75} className="size-4 text-primary-text" />
-                {t(`chips.${key}`)}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
       <form
         onSubmit={submit}
         className="flex items-end gap-2 rounded-xl border border-border-strong bg-surface p-2 shadow-lg ring-4 ring-transparent transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-primary focus-within:ring-primary-soft"

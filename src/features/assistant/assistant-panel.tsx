@@ -1,21 +1,18 @@
 "use client";
 
-import { History, SquarePen, X } from "lucide-react";
+import { PanelLeft, SquarePen, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { useToast } from "@/components/ui/toast-provider";
-import type { Conversation } from "@/lib/assistant";
 import { AssistantComposer } from "./assistant-composer";
 import { AssistantMark } from "./assistant-mark";
 import { AssistantDrawer, AssistantRail } from "./assistant-sidebar";
 import { AssistantThread } from "./assistant-thread";
-import type { AssistantChat } from "./use-assistant-chats";
+import type { AssistantChat } from "./use-assistant-chat";
 
 type AssistantPanelProps = {
   open: boolean;
-  userName: string;
   chat: AssistantChat;
   onClose: () => void;
 };
@@ -25,15 +22,15 @@ const headerButtonClasses =
 
 const desktopQuery = "(min-width: 64rem)";
 
-export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanelProps) {
+export function AssistantPanel({ open, chat, onClose }: AssistantPanelProps) {
   const t = useTranslations("assistant");
-  const { show } = useToast();
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const historyButtonRef = useRef<HTMLButtonElement>(null);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const [removal, setRemoval] = useState<{ conversation: Conversation; open: boolean } | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const canStartOver = chat.messages.length > 0;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -49,7 +46,7 @@ export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanel
   useEffect(() => {
     const desktop = window.matchMedia(desktopQuery);
     const closeOnDesktop = () => {
-      if (desktop.matches) setHistoryOpen(false);
+      if (desktop.matches) setMenuOpen(false);
     };
     desktop.addEventListener("change", closeOnDesktop);
 
@@ -57,41 +54,41 @@ export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanel
   }, []);
 
   function closePanel() {
-    setHistoryOpen(false);
+    setMenuOpen(false);
     onClose();
   }
 
-  function closeHistory() {
-    setHistoryOpen(false);
-    window.requestAnimationFrame(() => historyButtonRef.current?.focus());
+  function closeMenu() {
+    setMenuOpen(false);
+    window.requestAnimationFrame(() => menuButtonRef.current?.focus());
   }
 
-  function showConversation(change: () => void) {
-    change();
-    setHistoryOpen(false);
+  function focusInput() {
     if (window.matchMedia("(pointer: fine)").matches) {
       window.requestAnimationFrame(() => inputRef.current?.focus());
     }
   }
 
-  function confirmRemoval() {
-    if (!removal) return;
-
-    chat.remove(removal.conversation.id);
-    setRemoval({ ...removal, open: false });
-    show("success", t("deleted"));
+  function askToStartOver() {
+    setMenuOpen(false);
+    setConfirming(true);
   }
 
-  function keepConversation() {
-    setRemoval((current) => (current ? { ...current, open: false } : current));
+  function startOver() {
+    chat.reset();
+    setConfirming(false);
+    focusInput();
   }
 
-  const history = {
-    conversations: chat.conversations,
-    activeId: chat.activeId,
-    onNew: () => showConversation(chat.startNew),
-    onSelect: (id: string) => showConversation(() => chat.select(id)),
-    onRemove: (conversation: Conversation) => setRemoval({ conversation, open: true }),
+  const menu = {
+    canStartOver,
+    pending: chat.pending,
+    onNew: askToStartOver,
+    onAsk: (question: string) => {
+      chat.send(question);
+      setMenuOpen(false);
+      focusInput();
+    },
   };
 
   return (
@@ -101,7 +98,7 @@ export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanel
       onCancel={(event) => {
         if (event.target !== dialogRef.current) return;
         event.preventDefault();
-        if (historyOpen) closeHistory();
+        if (menuOpen) closeMenu();
         else closePanel();
       }}
       onClose={(event) => {
@@ -110,20 +107,20 @@ export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanel
       className="assistant-dialog fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none overflow-clip bg-transparent p-0 text-foreground backdrop:bg-transparent"
     >
       <div className="assistant-surface relative flex h-full bg-background">
-        <AssistantRail {...history} />
-        <div inert={historyOpen} className="flex min-w-0 flex-1 flex-col">
+        <AssistantRail {...menu} />
+        <div inert={menuOpen} className="flex min-w-0 flex-1 flex-col">
           <header className="relative isolate overflow-clip rounded-b-xl bg-brand-950 text-white shadow-md lg:rounded-none lg:bg-background lg:text-foreground lg:shadow-none">
             <span aria-hidden className="absolute -top-16 right-8 -z-10 size-40 rounded-full bg-brand-600/60 blur-3xl lg:hidden" />
             <div className="mx-auto flex h-20 w-full max-w-cashier items-center gap-2 px-4 lg:h-18">
               <button
-                ref={historyButtonRef}
+                ref={menuButtonRef}
                 type="button"
-                onClick={() => setHistoryOpen(true)}
-                aria-label={t("openHistory")}
-                aria-expanded={historyOpen}
+                onClick={() => setMenuOpen(true)}
+                aria-label={t("openMenu")}
+                aria-expanded={menuOpen}
                 className={`${headerButtonClasses} lg:hidden`}
               >
-                <History aria-hidden strokeWidth={1.75} className="size-5" />
+                <PanelLeft aria-hidden strokeWidth={1.75} className="size-5" />
               </button>
               <div className="flex min-w-0 flex-1 flex-col lg:sr-only">
                 <h2 id={titleId} className="truncate text-base font-semibold sm:text-subheading">
@@ -131,13 +128,11 @@ export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanel
                 </h2>
                 <p className="truncate text-sm text-ink-300">{t("subtitle")}</p>
               </div>
-              <p aria-hidden className="hidden min-w-0 flex-1 truncate font-display text-subheading font-semibold lg:block">
-                {chat.title ?? t("newChat")}
-              </p>
+              <span className="hidden flex-1 lg:block" />
               <button
                 type="button"
-                onClick={() => showConversation(chat.startNew)}
-                disabled={chat.activeId === null}
+                onClick={askToStartOver}
+                disabled={!canStartOver}
                 aria-label={t("newChat")}
                 className={`${headerButtonClasses} lg:hidden`}
               >
@@ -148,30 +143,22 @@ export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanel
               </button>
             </div>
           </header>
-          <AssistantThread
-            key={chat.activeId ?? "new"}
-            chat={chat}
-            open={open}
-            userName={userName}
-            onNavigate={closePanel}
-          />
+          <AssistantThread chat={chat} open={open} onNavigate={closePanel} />
           <AssistantComposer chat={chat} inputRef={inputRef} />
         </div>
-        <AssistantDrawer {...history} open={historyOpen} onClose={closeHistory} />
+        <AssistantDrawer {...menu} open={menuOpen} onClose={closeMenu} />
         <span aria-hidden className="assistant-veil pointer-events-none absolute inset-0 z-20 bg-brand-950 text-white dark:bg-brand-900">
           <AssistantMark className="assistant-veil-mark absolute size-6" />
         </span>
       </div>
-      <Dialog open={removal?.open ?? false} onClose={keepConversation} title={t("deleteTitle")}>
-        <p className="wrap-anywhere text-base text-muted">
-          {t("deleteBody", { title: removal?.conversation.title ?? "" })}
-        </p>
+      <Dialog open={confirming} onClose={() => setConfirming(false)} title={t("newChatTitle")}>
+        <p className="text-base text-muted">{t("newChatBody")}</p>
         <div className="flex flex-wrap justify-end gap-3">
-          <Button variant="secondary" onClick={keepConversation}>
-            {t("deleteKeep")}
+          <Button variant="secondary" onClick={() => setConfirming(false)}>
+            {t("newChatKeep")}
           </Button>
-          <Button variant="danger" onClick={confirmRemoval}>
-            {t("deleteConfirm")}
+          <Button variant="danger" onClick={startOver}>
+            {t("newChatConfirm")}
           </Button>
         </div>
       </Dialog>

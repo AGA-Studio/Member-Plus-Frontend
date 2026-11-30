@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowRight, ArrowUpRight, CircleAlert, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowRight, CircleAlert, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,8 +9,7 @@ import type { AssistantFailure } from "@/lib/assistant";
 import { cx } from "@/lib/cx";
 import { AssistantMessage, ScrollReveal } from "./assistant-message";
 import { AssistantOrb } from "./assistant-orb";
-import { suggestions } from "./suggestions";
-import type { AssistantChat } from "./use-assistant-chats";
+import type { AssistantChat } from "./use-assistant-chat";
 
 const bottomThreshold = 80;
 const typingDots = ["animate-typing-first", "animate-typing-second", "animate-typing-third"] as const;
@@ -67,68 +66,31 @@ function Failure({ failure, onRetry, onNavigate }: FailureProps) {
   );
 }
 
-type WelcomeProps = {
-  userName: string;
-  onAsk: (question: string) => void;
-};
-
-const welcomeEntrance =
-  "transition-[opacity,translate,scale] duration-200 ease-out starting:translate-y-4 starting:scale-95 starting:opacity-0";
-const tileDelays = ["delay-30", "delay-50", "delay-70", "delay-90"] as const;
-
-function Welcome({ userName, onAsk }: WelcomeProps) {
+function Welcome() {
   const t = useTranslations("assistant");
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center sm:gap-8">
-      <div className="flex flex-col items-center gap-4">
-        <span className={cx(welcomeEntrance, "lg:hidden")}>
-          <AssistantOrb size="lg" />
-        </span>
-        <h3 className={cx("text-title tracking-display text-foreground sm:text-display", welcomeEntrance, "delay-20")}>
-          {t.rich("greeting", {
-            name: userName,
-            accent: (chunks) => <span className="text-primary-text">{chunks}</span>,
-          })}
-        </h3>
-        <p className={cx("max-w-auth text-base text-muted", welcomeEntrance, "delay-40")}>{t("intro")}</p>
-      </div>
-      <ul className="grid w-full grid-cols-2 gap-3 sm:gap-4">
-        {suggestions.map(({ key, icon: Icon }, index) => (
-          <li key={key} className={cx(welcomeEntrance, tileDelays[index])}>
-            <button
-              type="button"
-              onClick={() => onAsk(t(`suggestions.${key}`))}
-              className="group flex h-full w-full flex-col items-start gap-3 rounded-xl border border-border bg-surface p-4 text-left shadow-sm transition-[background-color,border-color,translate,scale,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-primary hover:shadow-md active:scale-97 sm:p-5"
-            >
-              <span className="flex w-full items-center justify-between">
-                <span className="flex size-11 items-center justify-center rounded-md bg-primary-soft text-primary-text transition-[scale,rotate] duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6">
-                  <Icon aria-hidden strokeWidth={1.75} className="size-5" />
-                </span>
-                <ArrowUpRight
-                  aria-hidden
-                  strokeWidth={1.75}
-                  className="size-5 text-muted transition-[translate,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary-text"
-                />
-              </span>
-              <span className="text-sm font-semibold text-foreground sm:text-base">{t(`suggestions.${key}`)}</span>
-              <span className="hidden text-sm text-muted sm:block">{t(`hints.${key}`)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+      <span className={welcomeEntrance}>
+        <AssistantOrb size="lg" />
+      </span>
+      <h3 className={cx("text-title tracking-display text-foreground sm:text-display", welcomeEntrance, "delay-60")}>
+        {t("title")}
+      </h3>
     </div>
   );
 }
 
+const welcomeEntrance =
+  "transition-[opacity,translate,scale] duration-200 ease-out starting:translate-y-4 starting:scale-95 starting:opacity-0";
+
 type AssistantThreadProps = {
   chat: AssistantChat;
   open: boolean;
-  userName: string;
   onNavigate: () => void;
 };
 
-export function AssistantThread({ chat, open, userName, onNavigate }: AssistantThreadProps) {
+export function AssistantThread({ chat, open, onNavigate }: AssistantThreadProps) {
   const t = useTranslations("assistant");
   const { messages, pending, failure } = chat;
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -216,7 +178,7 @@ export function AssistantThread({ chat, open, userName, onNavigate }: AssistantT
       >
         <div ref={contentRef} className="mx-auto flex min-h-full w-full max-w-cashier flex-col px-4 py-6">
           {empty ? (
-            <Welcome userName={userName} onAsk={chat.send} />
+            <Welcome />
           ) : (
             <div className="flex flex-col gap-6">
               <ol aria-live="polite" className="flex flex-col gap-6">
