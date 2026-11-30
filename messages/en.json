@@ -142,6 +142,7 @@
       "monthly": "{price} per month",
       "trial": "{days, plural, one {#-day} other {#-day}} trial",
       "trialNote": "Nothing is charged: when you create the account you will see a simulated payment. When the trial ends, your business moves to the {plan} plan and nothing is deleted.",
+      "paidNote": "Nothing is charged: when you create the account you will see a simulated payment.",
       "customers": "Up to {count, number} customers",
       "customersUnlimited": "Unlimited customers",
       "users": "{count, plural, one {# user} other {Up to # users}}",
@@ -184,7 +185,8 @@
       "description": "Try again in a moment.",
       "retry": "Try again"
     },
-    "paymentApproved": "Your {plan} plan is ready, with a {days}-day trial."
+    "paymentApproved": "Your {plan} plan is ready, with a {days}-day trial.",
+    "paymentApprovedNoTrial": "Your {plan} plan is ready."
   },
   "cashier": {
     "header": {

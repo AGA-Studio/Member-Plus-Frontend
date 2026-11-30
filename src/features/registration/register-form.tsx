@@ -58,9 +58,10 @@ const emptyValues: RegistrationValues = {
 type RegisterFormProps = {
   plans: Plan[];
   turnstileSiteKey: string;
+  initialPlanKey?: string;
 };
 
-export function RegisterForm({ plans, turnstileSiteKey }: RegisterFormProps) {
+export function RegisterForm({ plans, turnstileSiteKey, initialPlanKey }: RegisterFormProps) {
   const t = useTranslations("registration");
   const locale = useLocale();
   const router = useRouter();
@@ -74,7 +75,7 @@ export function RegisterForm({ plans, turnstileSiteKey }: RegisterFormProps) {
   const [values, setValues] = useState(emptyValues);
   const [errors, setErrors] = useState<RegistrationErrors>({});
   const [failure, setFailure] = useState<FormFailure | null>(null);
-  const [planId, setPlanId] = useState<number | null>(null);
+  const [planId, setPlanId] = useState(() => plans.find((plan) => plan.key === initialPlanKey)?.id ?? null);
   const widgetEnabled = turnstileSiteKey !== "";
   const waitingForWidget = widgetEnabled && turnstile.status === "pending";
   const defaultPlan = plans.find((plan) => plan.isDefault) ?? plans[0];
@@ -158,7 +159,11 @@ export function RegisterForm({ plans, turnstileSiteKey }: RegisterFormProps) {
         stage={payment.stage}
         planName={planName(selectedPlan)}
         priceCents={selectedPlan.priceCents}
-        approvedDetail={t("paymentApproved", { plan: planName(selectedPlan), days: selectedPlan.trialDays })}
+        approvedDetail={
+          selectedPlan.trialDays > 0
+            ? t("paymentApproved", { plan: planName(selectedPlan), days: selectedPlan.trialDays })
+            : t("paymentApprovedNoTrial", { plan: planName(selectedPlan) })
+        }
       />
       <FormSection title={t("sections.business")} index={1}>
         <TextField
@@ -217,9 +222,11 @@ export function RegisterForm({ plans, turnstileSiteKey }: RegisterFormProps) {
 
       <FormSection title={t("sections.plan")} index={3}>
         <PlanPicker plans={plans} selectedId={selectedPlan.id} onSelect={setPlanId} />
-        {selectedPlan.trialDays > 0 ? (
+        {selectedPlan.priceCents > 0 ? (
           <Alert key={selectedPlan.id} tone="info">
-            {t("plans.trialNote", { plan: planName(defaultPlan) })}
+            {selectedPlan.trialDays > 0
+              ? t("plans.trialNote", { plan: planName(defaultPlan) })
+              : t("plans.paidNote")}
           </Alert>
         ) : null}
       </FormSection>
