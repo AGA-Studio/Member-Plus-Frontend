@@ -1,10 +1,15 @@
-import { describe, expect, it } from "vitest";
+import {
+  describe,
+  expect,
+  it } from "vitest";
 import type { PlanSummary } from "./domain";
 import {
   isTrialRunning,
   localizedPlanName,
   monthlyPriceCents,
+  planAccess,
   planChangeWarnings,
+  planStateOf,
   usageLevel,
   usagePercent,
 } from "./plan";
@@ -153,5 +158,68 @@ describe("localizedPlanName", () => {
 
   it.each(["enterprise", ""])("keeps the API name for the unknown key %j", (key) => {
     expect(localizedPlanName({ key, name: "Corporativo" }, translate)).toBe("Corporativo");
+  });
+});
+
+describe("planAccess", () => {
+  const base = {
+    id: 1,
+    maxDevices: 0,
+    aiMessagesMonth: 0,
+    trialDays: 0,
+    isDefault: false,
+  };
+  const free = {
+    ...base,
+    key: "free",
+    name: "Gratis",
+    priceCents: 0,
+    maxCustomers: 50,
+    maxUsers: 2,
+    historyDays: 60,
+    imagesEnabled: false,
+    exportsEnabled: false,
+    aiEnabled: false,
+  };
+  const counter = { ...free, key: "counter", name: "Mostrador", priceCents: 19_900, maxCustomers: 300, maxUsers: 3, historyDays: 365, imagesEnabled: true, exportsEnabled: true };
+  const full = { ...counter, key: "business", name: "Negocio", priceCents: 39_900, maxCustomers: null, maxUsers: 8, historyDays: null, aiEnabled: true };
+  const catalog = [full, free, counter];
+  const state = {
+    features: { images: false, exports: false, ai: false },
+    usage: { customers: { used: 50, limit: 50 }, users: { used: 1, limit: 2 } },
+    historyDays: 60,
+  };
+
+  it("locks what the plan lacks and names the cheapest plan that unlocks it", () => {
+    const access = planAccess(state, catalog);
+
+    expect(access.locks).toEqual({
+      images: { upgrade: { key: "counter", name: "Mostrador" } },
+      exports: { upgrade: { key: "counter", name: "Mostrador" } },
+      ai: { upgrade: { key: "business", name: "Negocio" } },
+      customers: { upgrade: { key: "counter", name: "Mostrador" } },
+    });
+    expect(access.historyDays).toBe(60);
+  });
+
+  it("skips plans whose limit would still be full", () => {
+    const access = planAccess({ ...state, usage: { customers: { used: 300, limit: 300 }, users: { used: 8, limit: 8 } } }, catalog);
+
+    expect(access.locks.customers).toEqual({ upgrade: { key: "business", name: "Negocio" } });
+    expect(access.locks.users).toEqual({ upgrade: null });
+  });
+
+  it("locks nothing when everything is included and there is room", () => {
+    const included = { images: true, exports: true, ai: true };
+
+    expect(planAccess({ features: included, usage: null, historyDays: null }, catalog)).toEqual({ locks: {}, historyDays: null });
+  });
+
+  it("reads the same state from the plan summary", () => {
+    const usage = { customers: { used: 3, limit: 50 }, users: { used: 2, limit: 2 } };
+
+    expect(
+      planStateOf({ plan: free, trialEndsAt: null, trialActive: false, canChangePlan: false, unitPriceCents: null, usage }),
+    ).toEqual({ features: { images: false, exports: false, ai: false }, usage, historyDays: 60 });
   });
 });

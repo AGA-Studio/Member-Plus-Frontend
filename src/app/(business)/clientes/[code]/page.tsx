@@ -34,8 +34,7 @@ import {
   formatSignedPoints,
 } from "@/lib/format";
 import { entranceClasses } from "@/lib/motion";
-import { managementRoles } from "@/lib/roles";
-import { requireUser } from "@/lib/session";
+import { requirePermission } from "@/lib/session";
 
 export const instant = false;
 
@@ -59,7 +58,7 @@ export default async function CustomerPage({
   await connection();
   const { code } = await params;
   const query = await searchParams;
-  const user = await requireUser(managementRoles);
+  const user = await requirePermission("customers.manage");
   const member = await findMemberByCode(decodeURIComponent(code));
 
   if (!member) notFound();

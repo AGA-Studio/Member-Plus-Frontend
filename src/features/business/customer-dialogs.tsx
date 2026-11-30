@@ -19,7 +19,9 @@ import { PhotoField } from "@/components/ui/photo-field";
 import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast-provider";
+import { usePlanLock } from "@/features/plans/plan-access";
 import { PlanAlert } from "@/features/plans/plan-alert";
+import { PlanLockNote } from "@/features/plans/plan-lock";
 import { paymentMethods } from "@/lib/domain";
 import { useAttempt, useGuardedAction } from "@/lib/use-action-guard";
 import { useNotifyOnce } from "@/lib/use-notify-once";
@@ -90,6 +92,7 @@ export function CustomerDialogsProvider({
     values: { fullName, email, phone, levelId: String(levelId) },
     errors: {},
   };
+  const noImages = usePlanLock("images");
   const attempt = useAttempt();
   const guardedUpdate = useGuardedAction(updateCustomerAction.bind(null, id), t("editDialog.errors.unavailable"));
   const [state, formAction, saving] = useActionState(guardedUpdate, initialState);
@@ -199,7 +202,9 @@ export function CustomerDialogsProvider({
             defaultValue={state.values.levelId}
             options={levelOptions}
           />
-          {cancelled ? null : (
+          {cancelled ? null : noImages ? (
+            <PlanLockNote kind="images" label={t("editDialog.photo")} onNavigate={() => setEditOpen(false)} />
+          ) : (
             <PhotoField
               key={photoKey}
               name="photo"

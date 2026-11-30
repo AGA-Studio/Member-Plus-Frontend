@@ -12,12 +12,14 @@ import { useTheme } from "@/features/theme/use-theme";
 import { cx } from "@/lib/cx";
 import { staggerClasses } from "@/lib/motion";
 import type { UserRole } from "@/lib/domain";
+import { can, type Permission } from "@/lib/permissions";
 import type { Theme } from "@/lib/theme";
 
 type UserMenuProps = {
   fullName: string;
   photoUrl: string | null;
   role: UserRole;
+  permissions: Permission[];
   initialTheme: Theme;
 };
 
@@ -28,7 +30,7 @@ const menuGap = 8;
 const itemClasses =
   "flex h-11 w-full items-center gap-3 rounded-md px-3 text-left text-base text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-surface-muted active:scale-97";
 
-export function UserMenu({ fullName, photoUrl, role, initialTheme }: UserMenuProps) {
+export function UserMenu({ fullName, photoUrl, role, permissions, initialTheme }: UserMenuProps) {
   const t = useTranslations("business.topbar.account");
   const roles = useTranslations("common.role");
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -167,14 +169,16 @@ export function UserMenu({ fullName, photoUrl, role, initialTheme }: UserMenuPro
             </span>
           </button>
           </div>
-          {role === "admin" ? (
+          {can({ permissions }, "users.manage") ? (
+            <div className={cx(staggerClasses(4), "lg:hidden")}>
+              <Link href="/usuarios" onClick={closeMenu} className={itemClasses}>
+                <UserCog aria-hidden strokeWidth={1.75} className="size-5 text-muted" />
+                {t("users")}
+              </Link>
+            </div>
+          ) : null}
+          {can({ permissions }, "business.manage") ? (
             <>
-              <div className={cx(staggerClasses(4), "lg:hidden")}>
-                <Link href="/usuarios" onClick={closeMenu} className={itemClasses}>
-                  <UserCog aria-hidden strokeWidth={1.75} className="size-5 text-muted" />
-                  {t("users")}
-                </Link>
-              </div>
               <div className={cx(staggerClasses(5), "lg:hidden")}>
                 <Link href="/plan" onClick={closeMenu} className={itemClasses}>
                   <Gauge aria-hidden strokeWidth={1.75} className="size-5 text-muted" />

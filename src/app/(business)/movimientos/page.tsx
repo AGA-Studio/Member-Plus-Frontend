@@ -12,6 +12,7 @@ import { KpiGrid, type KpiItem } from "@/features/business/dashboard-parts";
 import { ExportCsvButton } from "@/features/business/export-csv-button";
 import { FilterBar } from "@/features/business/filter-bar";
 import { readParam } from "@/features/business/member-status";
+import { PlanHistoryNotice } from "@/features/plans/plan-history-notice";
 import { parsePage } from "@/lib/api/paginate";
 import {
   defaultMovementPeriod,
@@ -28,6 +29,7 @@ import {
   formatPositiveMoney,
   formatSignedPoints,
 } from "@/lib/format";
+import { requirePermission } from "@/lib/session";
 
 export const instant = false;
 
@@ -40,6 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MovementsPage({ searchParams }: PageProps<"/movimientos">) {
   await connection();
+  await requirePermission("movements.read");
   const params = await searchParams;
   const query = readParam(params.q);
   const period = movementPeriods.find((item) => item === readParam(params.period)) ?? defaultMovementPeriod;
@@ -155,6 +158,7 @@ export default async function MovementsPage({ searchParams }: PageProps<"/movimi
           actions={<ExportCsvButton query={query} period={period} />}
         />
       </Reveal>
+      <PlanHistoryNotice />
       <KpiGrid items={kpis} />
       <Reveal variant="entrance" index={5}>
         <FilterBar

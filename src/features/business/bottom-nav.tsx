@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cx } from "@/lib/cx";
-import type { UserRole } from "@/lib/domain";
+import type { Permission } from "@/lib/permissions";
 import { navItemsFor } from "./nav-items";
 
-export function BottomNav({ role }: { role: UserRole }) {
+export function BottomNav({ permissions }: { permissions: Permission[] }) {
   const t = useTranslations("business");
   const pathname = usePathname();
 
@@ -17,7 +17,7 @@ export function BottomNav({ role }: { role: UserRole }) {
       className="shrink-0 border-t border-border bg-surface lg:hidden"
     >
       <ul className="flex">
-        {navItemsFor(role).filter((item) => item.onBottomBar).map(({ href, key, icon: Icon }) => {
+        {navItemsFor(permissions).filter((item) => item.onBottomBar).map(({ href, key, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
 
           return (

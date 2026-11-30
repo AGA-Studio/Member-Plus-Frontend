@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createUser, updateUser, type BusinessUserRole, type UserWriteFailure } from "@/lib/api/users";
-import { requireActionUser } from "@/lib/session";
+import { requireActionPermission } from "@/lib/session";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordMinLength = 8;
@@ -63,7 +63,7 @@ function passwordProblem(password: string): UserFormErrors["password"] {
 }
 
 export async function createUserAction(_previousState: NewUserState, formData: FormData): Promise<NewUserState> {
-  await requireActionUser(["admin"]);
+  await requireActionPermission("users.manage");
 
   const values = {
     name: readText(formData, "name"),
@@ -95,7 +95,7 @@ export async function updateUserAction(
   _previousState: EditUserState,
   formData: FormData,
 ): Promise<EditUserState> {
-  await requireActionUser(["admin"]);
+  await requireActionPermission("users.manage");
 
   const values = { name: readText(formData, "name"), email: readText(formData, "email") };
   const password = readText(formData, "password");
@@ -122,7 +122,7 @@ export type SetUserActiveResult =
   | { ok: false; reason: "cannotDeactivateSelf" | "limitReached" | "failed" };
 
 export async function setUserActiveAction(id: number, isActive: boolean): Promise<SetUserActiveResult> {
-  await requireActionUser(["admin"]);
+  await requireActionPermission("users.manage");
 
   const result = await updateUser(id, { isActive });
   if (result.ok) {

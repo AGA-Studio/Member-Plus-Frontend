@@ -3,28 +3,30 @@ import { Reveal } from "@/components/ui/reveal";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TenantTheme } from "@/components/ui/tenant-theme";
 import { Assistant } from "@/features/assistant/assistant";
-import { ViewerRoleProvider } from "@/features/auth/viewer-role";
 import { BottomNav } from "@/features/business/bottom-nav";
 import { Sidebar } from "@/features/business/sidebar";
 import { Topbar } from "@/features/business/topbar";
+import { PlanAccessProvider } from "@/features/plans/plan-access";
+import { getPlanAccess } from "@/lib/api/plan-access";
 import { cx } from "@/lib/cx";
-import { managementRoles } from "@/lib/roles";
-import { requireUser } from "@/lib/session";
+import { can } from "@/lib/permissions";
+import { requirePermission } from "@/lib/session";
 import { tenantThemeClassName } from "@/lib/tenant-theme";
 import { parseTheme, themeCookieName } from "@/lib/theme";
 
 export default async function BusinessLayout({ children }: LayoutProps<"/">) {
-  const user = await requireUser(managementRoles);
+  const user = await requirePermission("customers.manage");
   const theme = parseTheme((await cookies()).get(themeCookieName)?.value);
-  const assisted = user.role === "admin";
+  const assisted = can(user, "ai.chat");
+  const planAccess = await getPlanAccess(user);
 
   return (
-    <ViewerRoleProvider role={user.role}>
+    <PlanAccessProvider access={planAccess} canManagePlan={can(user, "business.manage")}>
       <div className={`${tenantThemeClassName} group/shell flex h-dvh overflow-hidden bg-background`}>
         <TenantTheme color={user.businessPrimaryColor} foreground={user.businessPrimaryForeground} />
         <Reveal variant="entrance" className="hidden shrink-0 origin-top-left lg:flex">
           <Sidebar
-            role={user.role}
+            permissions={user.permissions}
             businessName={user.businessName}
             businessInitials={user.businessInitials}
             businessLogoUrl={user.businessLogoUrl}
@@ -37,6 +39,7 @@ export default async function BusinessLayout({ children }: LayoutProps<"/">) {
               fullName={user.fullName}
               photoUrl={user.photoUrl}
               role={user.role}
+              permissions={user.permissions}
               theme={theme}
             />
           </Reveal>
@@ -46,11 +49,11 @@ export default async function BusinessLayout({ children }: LayoutProps<"/">) {
             </div>
           </ScrollArea>
           <Reveal variant="entrance" className="shrink-0 lg:hidden">
-            <BottomNav role={user.role} />
+            <BottomNav permissions={user.permissions} />
           </Reveal>
         </div>
         {assisted ? <Assistant key={user.id} /> : null}
       </div>
-    </ViewerRoleProvider>
+    </PlanAccessProvider>
   );
 }

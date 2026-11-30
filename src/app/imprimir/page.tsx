@@ -7,8 +7,7 @@ import { MembershipCard } from "@/components/ui/membership-card";
 import { PrintButton } from "@/features/business/print-button";
 import { readParam } from "@/features/business/member-status";
 import { findMemberByCode, listActiveMembers } from "@/lib/api/members";
-import { managementRoles } from "@/lib/roles";
-import { requireUser } from "@/lib/session";
+import { requirePermission } from "@/lib/session";
 
 export const instant = false;
 
@@ -20,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PrintCardsPage({ searchParams }: PageProps<"/imprimir">) {
   await connection();
-  const user = await requireUser(managementRoles);
+  const user = await requirePermission("customers.manage");
   const params = await searchParams;
   const code = readParam(params.code);
   const t = await getTranslations("business.print");

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Plan, PlanSummary } from "@/lib/domain";
 import { canSignUpFor } from "@/lib/registration";
 import { backendCall, backendGet, backendUrl } from "./backend";
@@ -71,15 +72,15 @@ export async function fetchSignUpPlans(): Promise<Plan[]> {
   }
 }
 
-export async function listPublicPlans(): Promise<Plan[]> {
+export const listPublicPlans = cache(async (): Promise<Plan[]> => {
   const plans = await backendGet<BackendPlan[]>("/plan/list");
 
   return plans.map(toPlan);
-}
+});
 
-export async function getPlanSummary(): Promise<PlanSummary> {
-  return toPlanSummary(await backendGet<BackendPlanSummary>("/plan/summary"));
-}
+export const getPlanSummary = cache(
+  async (): Promise<PlanSummary> => toPlanSummary(await backendGet<BackendPlanSummary>("/plan/summary")),
+);
 
 export type PlanWriteResult = { ok: true } | { ok: false; reason: "closed" | "invalid" | "unchanged" | "unavailable" };
 

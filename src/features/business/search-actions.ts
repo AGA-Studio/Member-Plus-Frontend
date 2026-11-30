@@ -5,8 +5,8 @@ import { listMembers } from "@/lib/api/members";
 import { listMovements } from "@/lib/api/purchases";
 import { listUsers, type BusinessUserRole } from "@/lib/api/users";
 import type { MemberStatus, Tier } from "@/lib/domain";
-import { managementRoles } from "@/lib/roles";
-import { requireActionUser } from "@/lib/session";
+import { can } from "@/lib/permissions";
+import { requireActionPermission } from "@/lib/session";
 
 export type SearchSource = {
   members: Array<{
@@ -34,14 +34,13 @@ export type SearchSource = {
 const maxItems = 500;
 
 export async function loadSearchSourceAction(): Promise<SearchSource | null> {
-  const user = await requireActionUser(managementRoles);
-  const administers = user.role === "admin";
+  const user = await requireActionPermission("customers.manage");
 
   try {
     const [members, users, levels, movements] = await Promise.all([
       listMembers({ page: 1, pageSize: maxItems }),
-      administers ? listUsers() : [],
-      administers ? listLevels() : [],
+      can(user, "users.manage") ? listUsers() : [],
+      can(user, "tiers.manage") ? listLevels() : [],
       listMovements({ period: "all", page: 1, pageSize: maxItems }),
     ]);
 

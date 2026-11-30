@@ -1128,6 +1128,21 @@
       "counter": "Counter",
       "business": "Business",
       "chain": "Chain"
+    },
+    "locks": {
+      "title": "Not in your plan",
+      "buttonLabel": "{action} (locked by your plan)",
+      "viewPlans": "View plans",
+      "upgrade": "The {plan} plan includes it.",
+      "askAdmin": "Ask your administrator to change the plan.",
+      "history": "Your plan shows the last {days, number} days of transactions.",
+      "messages": {
+        "images": "Uploading photos and logo is not in your plan.",
+        "exports": "CSV export is not in your plan.",
+        "ai": "The AI assistant is not in your plan.",
+        "customers": "You reached your plan's customer limit.",
+        "users": "You reached your plan's user limit."
+      }
     }
   },
   "platform": {
@@ -1268,6 +1283,7 @@
     "newChatTitle": "Start a new conversation",
     "newChatBody": "This conversation is deleted. It cannot be recovered.",
     "newChatKeep": "Keep it",
-    "newChatConfirm": "Delete and start"
+    "newChatConfirm": "Delete and start",
+    "openLocked": "Assistant locked by your plan"
   }
 }

@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { PhotoField } from "@/components/ui/photo-field";
 import { useToast } from "@/components/ui/toast-provider";
+import { usePlanLock } from "@/features/plans/plan-access";
+import { PlanLockNote } from "@/features/plans/plan-lock";
 import { cx } from "@/lib/cx";
 import { useAttempt, useGuardedAction } from "@/lib/use-action-guard";
 import { useNotifyOnce } from "@/lib/use-notify-once";
@@ -39,6 +41,7 @@ export function ProfilePhotoDialog({ open, onClose, fullName, photoUrl }: Profil
   const [state, formAction, saving] = useActionState(guardedUpload, initialState);
   const [acknowledgedState, setAcknowledgedState] = useState(state);
   const visible = open && !(state.status === "saved" && state !== acknowledgedState);
+  const noImages = usePlanLock("images");
 
   if (open !== wasOpen) {
     setWasOpen(open);
@@ -67,13 +70,17 @@ export function ProfilePhotoDialog({ open, onClose, fullName, photoUrl }: Profil
       <form action={formAction} noValidate className="flex flex-col gap-5">
         <p className="text-base text-muted">{t("description")}</p>
         {state.error ? <Alert tone="danger">{t(`errors.${state.error}`)}</Alert> : null}
-        <PhotoField
-          key={formKey}
-          name="photo"
-          label={t("photo")}
-          currentUrl={photoUrl}
-          fallback={<span aria-hidden className="text-base font-medium">{getInitials(fullName)}</span>}
-        />
+        {noImages ? (
+          <PlanLockNote kind="images" onNavigate={onClose} />
+        ) : (
+          <PhotoField
+            key={formKey}
+            name="photo"
+            label={t("photo")}
+            currentUrl={photoUrl}
+            fallback={<span aria-hidden className="text-base font-medium">{getInitials(fullName)}</span>}
+          />
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           {photoUrl ? (
             <Button variant="ghost" loading={removing} onClick={remove}>
@@ -86,9 +93,11 @@ export function ProfilePhotoDialog({ open, onClose, fullName, photoUrl }: Profil
             <Button variant="secondary" onClick={onClose}>
               {common("cancel")}
             </Button>
-            <Button type="submit" loading={saving}>
-              {saving ? t("saving") : t("save")}
-            </Button>
+            {noImages ? null : (
+              <Button type="submit" loading={saving}>
+                {saving ? t("saving") : t("save")}
+              </Button>
+            )}
           </div>
         </div>
       </form>

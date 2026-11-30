@@ -1,4 +1,4 @@
-import type { Plan, PlanSummary, PlanUsageItem } from "./domain";
+import type { Plan, PlanState, PlanSummary, PlanUsageItem } from "./domain";
 
 const nearLimitRatio = 0.8;
 
@@ -63,4 +63,53 @@ export function localizedPlanName(
   const translatedKey = translatedPlanKeys.find((candidate) => candidate === key);
 
   return translatedKey ? translate(translatedKey) : name;
+}
+
+export type PlanLock = "images" | "exports" | "ai" | "customers" | "users";
+
+export type PlanUpgrade = { key: string; name: string };
+
+export type PlanAccess = {
+  locks: Partial<Record<PlanLock, { upgrade: PlanUpgrade | null }>>;
+  historyDays: number | null;
+};
+
+const planFeatures = ["images", "exports", "ai"] as const;
+const planCapacities = ["customers", "users"] as const;
+
+export function planStateOf({ plan, usage }: PlanSummary): PlanState {
+  return {
+    features: { images: plan.imagesEnabled, exports: plan.exportsEnabled, ai: plan.aiEnabled },
+    usage,
+    historyDays: plan.historyDays,
+  };
+}
+
+function includes(plan: Plan, lock: PlanLock, used: number): boolean {
+  if (lock === "images") return plan.imagesEnabled;
+  if (lock === "exports") return plan.exportsEnabled;
+  if (lock === "ai") return plan.aiEnabled;
+  const limit = lock === "customers" ? plan.maxCustomers : plan.maxUsers;
+
+  return limit === null || limit > used;
+}
+
+export function planAccess({ features, usage, historyDays }: PlanState, plans: readonly Plan[]): PlanAccess {
+  const locks: PlanAccess["locks"] = {};
+  const cheapestFirst = [...plans].sort((first, second) => first.priceCents - second.priceCents);
+
+  function lock(kind: PlanLock, used = 0) {
+    const plan = cheapestFirst.find((candidate) => includes(candidate, kind, used));
+    locks[kind] = { upgrade: plan ? { key: plan.key, name: plan.name } : null };
+  }
+
+  for (const feature of planFeatures) {
+    if (!features[feature]) lock(feature);
+  }
+  for (const capacity of planCapacities) {
+    const item = usage?.[capacity];
+    if (item && usageLevel(item) === "reached") lock(capacity, item.used);
+  }
+
+  return { locks, historyDays };
 }

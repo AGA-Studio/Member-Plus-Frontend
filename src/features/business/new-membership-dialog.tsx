@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -8,7 +9,9 @@ import { Dialog } from "@/components/ui/dialog";
 import { PhotoField } from "@/components/ui/photo-field";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
+import { usePlanLock } from "@/features/plans/plan-access";
 import { PlanAlert } from "@/features/plans/plan-alert";
+import { PlanLockDialog, PlanLockNote } from "@/features/plans/plan-lock";
 import { paymentMethods } from "@/lib/domain";
 import { useGuardedAction } from "@/lib/use-action-guard";
 import { formatPlainPesos } from "@/lib/format";
@@ -43,12 +46,17 @@ export function NewMembershipDialog({ triggerLabel, triggerClassName, levelOptio
   const sendCardHintId = useId();
   const guardedCreate = useGuardedAction(createMembershipAction, t("errors.unavailable"));
   const [state, formAction, pending] = useActionState(guardedCreate, initialState);
+  const full = usePlanLock("customers");
+  const noImages = usePlanLock("images");
+  const [lockOpen, setLockOpen] = useState(false);
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={triggerClassName}>
+      <button type="button" onClick={() => (full ? setLockOpen(true) : setOpen(true))} className={triggerClassName}>
+        {full ? <Lock aria-hidden strokeWidth={1.75} className="mr-2 size-4" /> : null}
         {triggerLabel}
       </button>
+      <PlanLockDialog kind="customers" open={lockOpen} onClose={() => setLockOpen(false)} />
       <Dialog open={open} onClose={() => setOpen(false)} title={t("title")}>
         <form action={formAction} noValidate className="flex flex-col gap-5">
           {state.errors.form === "limitReached" ? (
@@ -85,7 +93,11 @@ export function NewMembershipDialog({ triggerLabel, triggerClassName, levelOptio
             autoComplete="off"
             error={state.errors.phone ? t(`errors.${state.errors.phone}`) : undefined}
           />
-          <PhotoField name="photo" label={t("photo")} optional />
+          {noImages ? (
+            <PlanLockNote kind="images" label={t("photo")} onNavigate={() => setOpen(false)} />
+          ) : (
+            <PhotoField name="photo" label={t("photo")} optional />
+          )}
           <SelectField
             name="levelId"
             label={t("tier")}
