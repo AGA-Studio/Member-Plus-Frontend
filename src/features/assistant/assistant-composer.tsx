@@ -45,10 +45,10 @@ export function AssistantComposer({ chat, inputRef }: AssistantComposerProps) {
   const iconClasses = "absolute size-5 transition-[opacity,scale,translate] duration-200 ease-out";
 
   return (
-    <div className="mx-auto flex w-full max-w-form flex-col gap-2 px-4 pb-4">
+    <div className="mx-auto flex w-full max-w-cashier flex-col gap-2 px-4 pt-1 pb-4">
       <form
         onSubmit={submit}
-        className="flex items-end gap-2 rounded-xl border border-border-strong bg-surface p-2 shadow-md transition-[border-color] duration-150 ease-out focus-within:border-primary"
+        className="flex items-end gap-2 rounded-xl border border-border-strong bg-surface p-2 shadow-lg ring-4 ring-transparent transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-primary focus-within:ring-primary-soft"
       >
         <textarea
           ref={inputRef}

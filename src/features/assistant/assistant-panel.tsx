@@ -1,31 +1,36 @@
 "use client";
 
-import { SquarePen, X } from "lucide-react";
+import { PanelLeft, SquarePen, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { AssistantComposer } from "./assistant-composer";
 import { AssistantMark } from "./assistant-mark";
+import { AssistantDrawer, AssistantRail } from "./assistant-sidebar";
 import { AssistantThread } from "./assistant-thread";
 import type { AssistantChat } from "./use-assistant-chat";
 
 type AssistantPanelProps = {
   open: boolean;
-  userName: string;
   chat: AssistantChat;
   onClose: () => void;
 };
 
 const headerButtonClasses =
-  "flex size-11 items-center justify-center rounded-md text-muted transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-surface-muted hover:text-foreground active:scale-97 disabled:pointer-events-none disabled:opacity-40";
+  "flex size-11 shrink-0 items-center justify-center rounded-md text-ink-300 transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-white/10 hover:text-white active:scale-97 disabled:pointer-events-none disabled:opacity-40 lg:text-muted lg:hover:bg-surface-muted lg:hover:text-foreground";
 
-export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanelProps) {
+const desktopQuery = "(min-width: 64rem)";
+
+export function AssistantPanel({ open, chat, onClose }: AssistantPanelProps) {
   const t = useTranslations("assistant");
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const canStartOver = chat.messages.length > 0;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -38,11 +43,53 @@ export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanel
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
+  useEffect(() => {
+    const desktop = window.matchMedia(desktopQuery);
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  function closePanel() {
+    setMenuOpen(false);
+    onClose();
+  }
+
+  function closeMenu() {
+    setMenuOpen(false);
+    window.requestAnimationFrame(() => menuButtonRef.current?.focus());
+  }
+
+  function focusInput() {
+    if (window.matchMedia("(pointer: fine)").matches) {
+      window.requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }
+
+  function askToStartOver() {
+    setMenuOpen(false);
+    setConfirming(true);
+  }
+
   function startOver() {
     chat.reset();
     setConfirming(false);
-    inputRef.current?.focus();
+    focusInput();
   }
+
+  const menu = {
+    canStartOver,
+    pending: chat.pending,
+    onNew: askToStartOver,
+    onAsk: (question: string) => {
+      chat.send(question);
+      setMenuOpen(false);
+      focusInput();
+    },
+  };
 
   return (
     <dialog
@@ -51,45 +98,58 @@ export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanel
       onCancel={(event) => {
         if (event.target !== dialogRef.current) return;
         event.preventDefault();
-        onClose();
+        if (menuOpen) closeMenu();
+        else closePanel();
       }}
       onClose={(event) => {
-        if (event.target === dialogRef.current && open) onClose();
+        if (event.target === dialogRef.current && open) closePanel();
       }}
-      className="group/assistant fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-clip bg-transparent p-0 text-foreground transition-[display,overlay] duration-300 transition-discrete backdrop:bg-transparent"
+      className="assistant-dialog fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none overflow-clip bg-transparent p-0 text-foreground backdrop:bg-transparent"
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-1 bottom-17 size-24 scale-50 rounded-full bg-primary opacity-0 transition-[scale,opacity] delay-50 duration-250 ease-in-out group-open/assistant:scale-2500 group-open/assistant:opacity-100 group-open/assistant:delay-0 group-open/assistant:duration-300 group-has-data-sticky-bar/shell:bottom-37 motion-reduce:hidden md:group-open/assistant:scale-3500 lg:right-1 lg:bottom-1 lg:group-has-data-sticky-bar/shell:bottom-21 xl:group-open/assistant:scale-5000 2xl:group-open/assistant:scale-7000 starting:group-open/assistant:scale-50"
-      />
-      <div className="relative flex h-full translate-y-6 flex-col bg-background opacity-0 transition-[opacity,translate] duration-150 ease-out group-open/assistant:translate-y-0 group-open/assistant:opacity-100 group-open/assistant:delay-150 group-open/assistant:duration-200 starting:group-open/assistant:translate-y-6 starting:group-open/assistant:opacity-0">
-        <header className="border-b border-border bg-surface">
-          <div className="mx-auto flex h-18 w-full max-w-form items-center gap-3 px-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <AssistantMark className="size-5" />
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <h2 id={titleId} className="truncate text-subheading text-foreground">
-                {t("title")}
-              </h2>
-              <p className="truncate text-sm text-muted">{t("subtitle")}</p>
+      <div className="assistant-surface relative flex h-full bg-background">
+        <AssistantRail {...menu} />
+        <div inert={menuOpen} className="flex min-w-0 flex-1 flex-col">
+          <header className="relative isolate overflow-clip rounded-b-xl bg-brand-950 text-white shadow-md lg:rounded-none lg:bg-background lg:text-foreground lg:shadow-none">
+            <span aria-hidden className="absolute -top-16 right-8 -z-10 size-40 rounded-full bg-brand-600/60 blur-3xl lg:hidden" />
+            <div className="mx-auto flex h-20 w-full max-w-cashier items-center gap-2 px-4 lg:h-18">
+              <button
+                ref={menuButtonRef}
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label={t("openMenu")}
+                aria-expanded={menuOpen}
+                className={`${headerButtonClasses} lg:hidden`}
+              >
+                <PanelLeft aria-hidden strokeWidth={1.75} className="size-5" />
+              </button>
+              <div className="flex min-w-0 flex-1 flex-col lg:sr-only">
+                <h2 id={titleId} className="truncate text-base font-semibold sm:text-subheading">
+                  {t("title")}
+                </h2>
+                <p className="truncate text-sm text-ink-300">{t("subtitle")}</p>
+              </div>
+              <span className="hidden flex-1 lg:block" />
+              <button
+                type="button"
+                onClick={askToStartOver}
+                disabled={!canStartOver}
+                aria-label={t("newChat")}
+                className={`${headerButtonClasses} lg:hidden`}
+              >
+                <SquarePen aria-hidden strokeWidth={1.75} className="size-5" />
+              </button>
+              <button type="button" onClick={closePanel} aria-label={t("close")} className={headerButtonClasses}>
+                <X aria-hidden strokeWidth={1.75} className="size-5" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              disabled={chat.messages.length === 0}
-              aria-label={t("newChat")}
-              className={headerButtonClasses}
-            >
-              <SquarePen aria-hidden strokeWidth={1.75} className="size-5" />
-            </button>
-            <button type="button" onClick={onClose} aria-label={t("close")} className={headerButtonClasses}>
-              <X aria-hidden strokeWidth={1.75} className="size-5" />
-            </button>
-          </div>
-        </header>
-        <AssistantThread chat={chat} open={open} userName={userName} onNavigate={onClose} />
-        <AssistantComposer chat={chat} inputRef={inputRef} />
+          </header>
+          <AssistantThread chat={chat} open={open} onNavigate={closePanel} />
+          <AssistantComposer chat={chat} inputRef={inputRef} />
+        </div>
+        <AssistantDrawer {...menu} open={menuOpen} onClose={closeMenu} />
+        <span aria-hidden className="assistant-veil pointer-events-none absolute inset-0 z-20 bg-brand-950 text-white dark:bg-brand-900">
+          <AssistantMark className="assistant-veil-mark absolute size-6" />
+        </span>
       </div>
       <Dialog open={confirming} onClose={() => setConfirming(false)} title={t("newChatTitle")}>
         <p className="text-base text-muted">{t("newChatBody")}</p>

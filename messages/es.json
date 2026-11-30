@@ -1232,12 +1232,6 @@
     "subtitle": "Datos de tu negocio",
     "close": "Cerrar el asistente",
     "newChat": "Nueva conversación",
-    "newChatTitle": "Empezar una conversación nueva",
-    "newChatBody": "Se borra esta conversación. No se puede recuperar.",
-    "newChatKeep": "Conservar",
-    "newChatConfirm": "Borrar y empezar",
-    "greeting": "Hola, {name}",
-    "intro": "Pregúntame por tus clientes, movimientos y niveles. Solo consulto; no cambio nada.",
     "suggestions": {
       "customers": "¿Cuántos clientes activos tengo?",
       "expiring": "¿Cuántas membresías están por vencer?",
@@ -1264,6 +1258,16 @@
       "offline": "Sin conexión. Revisa tu internet.",
       "stopped": "Detuviste la respuesta.",
       "sessionExpired": "Tu sesión terminó."
-    }
+    },
+    "readOnly": "Solo lectura: no cambio nada en tu negocio.",
+    "quickQuestions": "Preguntas rápidas",
+    "historyNote": "La conversación se borra al recargar o cerrar sesión.",
+    "menu": "Opciones del asistente",
+    "openMenu": "Ver preguntas rápidas",
+    "closeMenu": "Cerrar preguntas rápidas",
+    "newChatTitle": "Empezar una conversación nueva",
+    "newChatBody": "Se borra esta conversación. No se puede recuperar.",
+    "newChatKeep": "Conservar",
+    "newChatConfirm": "Borrar y empezar"
   }
 }

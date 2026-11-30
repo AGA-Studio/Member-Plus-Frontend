@@ -1232,12 +1232,6 @@
     "subtitle": "Your business data",
     "close": "Close the assistant",
     "newChat": "New conversation",
-    "newChatTitle": "Start a new conversation",
-    "newChatBody": "This conversation is deleted. It cannot be recovered.",
-    "newChatKeep": "Keep it",
-    "newChatConfirm": "Delete and start",
-    "greeting": "Hi, {name}",
-    "intro": "Ask me about your customers, transactions and levels. I only read; I change nothing.",
     "suggestions": {
       "customers": "How many active customers do I have?",
       "expiring": "How many memberships are about to expire?",
@@ -1264,6 +1258,16 @@
       "offline": "No connection. Check your internet.",
       "stopped": "You stopped the answer.",
       "sessionExpired": "Your session ended."
-    }
+    },
+    "readOnly": "Read only: I change nothing in your business.",
+    "quickQuestions": "Quick questions",
+    "historyNote": "The conversation is deleted when you reload or sign out.",
+    "menu": "Assistant options",
+    "openMenu": "View quick questions",
+    "closeMenu": "Close quick questions",
+    "newChatTitle": "Start a new conversation",
+    "newChatBody": "This conversation is deleted. It cannot be recovered.",
+    "newChatKeep": "Keep it",
+    "newChatConfirm": "Delete and start"
   }
 }

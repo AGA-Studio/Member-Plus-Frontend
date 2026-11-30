@@ -66,6 +66,9 @@ export async function loginWithBackend(
   return { ok: true, role: userRoleOf[me.role] };
 }
 
+export const signedOutEvent = "memberplus:signed-out";
+
 export async function logoutFromBackend(): Promise<void> {
   await fetch("/api/v1/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+  window.dispatchEvent(new Event(signedOutEvent));
 }

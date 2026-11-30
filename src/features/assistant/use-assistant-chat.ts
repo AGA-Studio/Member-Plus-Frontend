@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { signedOutEvent } from "@/features/auth/auth-client";
 import { buildHistory, type AssistantFailure, type AssistantMessage, type AssistantRole } from "@/lib/assistant";
 import { sendToAssistant } from "./assistant-client";
 
@@ -64,14 +65,20 @@ export function useAssistantChat() {
     setFailure("stopped");
   }
 
-  function reset() {
+  const reset = useCallback(() => {
     controllerRef.current?.abort();
     controllerRef.current = null;
     sessionRef.current = null;
     setMessages([]);
     setPending(false);
     setFailure(null);
-  }
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener(signedOutEvent, reset);
+
+    return () => window.removeEventListener(signedOutEvent, reset);
+  }, [reset]);
 
   const markShown = useCallback((id: string) => {
     setMessages((current) => current.map((message) => (message.id === id ? { ...message, fresh: false } : message)));

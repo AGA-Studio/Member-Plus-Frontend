@@ -7,13 +7,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import type { AssistantFailure } from "@/lib/assistant";
 import { cx } from "@/lib/cx";
-import { revealClasses } from "@/lib/motion";
-import { AssistantMark } from "./assistant-mark";
-import { AssistantAvatar, AssistantMessage, ScrollReveal } from "./assistant-message";
+import { AssistantMessage, ScrollReveal } from "./assistant-message";
+import { AssistantOrb } from "./assistant-orb";
 import type { AssistantChat } from "./use-assistant-chat";
 
 const bottomThreshold = 80;
-const suggestionKeys = ["customers", "expiring", "movements", "tiers"] as const;
 const typingDots = ["animate-typing-first", "animate-typing-second", "animate-typing-third"] as const;
 
 function Typing() {
@@ -22,8 +20,8 @@ function Typing() {
   return (
     <ScrollReveal origin="left">
       <div role="status" className="flex items-center gap-3">
-        <AssistantAvatar />
-        <span className="flex h-10 items-center gap-1.5 rounded-xl rounded-bl-xs bg-surface-muted px-4">
+        <AssistantOrb size="sm" />
+        <span className="flex h-11 items-center gap-1.5 rounded-xl rounded-tl-xs border border-border bg-surface px-4 shadow-sm">
           {typingDots.map((animation) => (
             <span key={animation} aria-hidden className={cx("size-2 rounded-full bg-muted", animation)} />
           ))}
@@ -45,8 +43,10 @@ function Failure({ failure, onRetry, onNavigate }: FailureProps) {
 
   return (
     <ScrollReveal origin="left">
-      <div role="alert" className="flex items-start gap-3 rounded-lg border border-border bg-surface p-4">
-        <CircleAlert aria-hidden strokeWidth={1.75} className="mt-0.5 size-5 shrink-0 text-warning-text" />
+      <div role="alert" className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-warning-soft text-warning-text">
+          <CircleAlert aria-hidden strokeWidth={1.75} className="size-5" />
+        </span>
         <div className="flex flex-col items-start gap-3">
           <p className="text-base text-foreground">{t(`failures.${failure}`)}</p>
           {failure === "planRequired" ? (
@@ -66,48 +66,31 @@ function Failure({ failure, onRetry, onNavigate }: FailureProps) {
   );
 }
 
-type WelcomeProps = {
-  userName: string;
-  onAsk: (question: string) => void;
-};
-
-function Welcome({ userName, onAsk }: WelcomeProps) {
+function Welcome() {
   const t = useTranslations("assistant");
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-8 py-8 text-center">
-      <div className="flex flex-col items-center gap-4">
-        <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-[opacity,scale,rotate] delay-200 duration-300 ease-out starting:-rotate-45 starting:scale-50 starting:opacity-0">
-          <AssistantMark className="size-8" />
-        </span>
-        <h3 className={cx("text-title text-foreground", revealClasses(5))}>{t("greeting", { name: userName })}</h3>
-        <p className={cx("text-base text-muted", revealClasses(5))}>{t("intro")}</p>
-      </div>
-      <ul className="grid w-full gap-3 sm:grid-cols-2">
-        {suggestionKeys.map((key, index) => (
-          <li key={key} className={revealClasses(index + 2)}>
-            <button
-              type="button"
-              onClick={() => onAsk(t(`suggestions.${key}`))}
-              className="flex h-full min-h-13 w-full items-center rounded-lg border border-border bg-surface px-4 py-3 text-left text-base text-foreground shadow-xs transition-[background-color,border-color,transform] duration-150 ease-out hover:border-primary hover:bg-primary-soft active:scale-97"
-            >
-              {t(`suggestions.${key}`)}
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+      <span className={welcomeEntrance}>
+        <AssistantOrb size="lg" />
+      </span>
+      <h3 className={cx("text-title tracking-display text-foreground sm:text-display", welcomeEntrance, "delay-60")}>
+        {t("title")}
+      </h3>
     </div>
   );
 }
 
+const welcomeEntrance =
+  "transition-[opacity,translate,scale] duration-200 ease-out starting:translate-y-4 starting:scale-95 starting:opacity-0";
+
 type AssistantThreadProps = {
   chat: AssistantChat;
   open: boolean;
-  userName: string;
   onNavigate: () => void;
 };
 
-export function AssistantThread({ chat, open, userName, onNavigate }: AssistantThreadProps) {
+export function AssistantThread({ chat, open, onNavigate }: AssistantThreadProps) {
   const t = useTranslations("assistant");
   const { messages, pending, failure } = chat;
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -120,6 +103,10 @@ export function AssistantThread({ chat, open, userName, onNavigate }: AssistantT
   const scrollToBottom = useCallback((smooth: boolean) => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
+    if (scroller.dataset.empty) {
+      scroller.scrollTop = 0;
+      return;
+    }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     scroller.scrollTo({ top: scroller.scrollHeight, behavior: smooth && !reduced ? "smooth" : "auto" });
@@ -171,7 +158,11 @@ export function AssistantThread({ chat, open, userName, onNavigate }: AssistantT
   const empty = messages.length === 0;
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className="relative isolate flex min-h-0 flex-1 flex-col">
+      <span aria-hidden className="assistant-canvas absolute inset-0 -z-10 overflow-clip">
+        <span className="absolute -top-24 -right-16 size-80 rounded-full bg-primary/10 blur-3xl" />
+        <span className="absolute -bottom-24 -left-16 size-80 rounded-full bg-accent-400/10 blur-3xl" />
+      </span>
       <span
         aria-hidden
         className={cx(
@@ -179,10 +170,15 @@ export function AssistantThread({ chat, open, userName, onNavigate }: AssistantT
           !scrolled && "opacity-0",
         )}
       />
-      <div ref={scrollerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto overscroll-contain">
-        <div ref={contentRef} className="mx-auto flex min-h-full w-full max-w-form flex-col px-4 py-6">
+      <div
+        ref={scrollerRef}
+        data-empty={empty || undefined}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-auto overscroll-contain"
+      >
+        <div ref={contentRef} className="mx-auto flex min-h-full w-full max-w-cashier flex-col px-4 py-6">
           {empty ? (
-            <Welcome userName={userName} onAsk={chat.send} />
+            <Welcome />
           ) : (
             <div className="flex flex-col gap-6">
               <ol aria-live="polite" className="flex flex-col gap-6">
