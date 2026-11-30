@@ -21,10 +21,10 @@ function Typing() {
   return (
     <ScrollReveal origin="left">
       <div role="status" className="flex items-center gap-3">
-        <AssistantOrb size="sm" alive />
+        <AssistantOrb size="sm" />
         <span className="flex h-11 items-center gap-1.5 rounded-xl rounded-tl-xs border border-border bg-surface px-4 shadow-sm">
           {typingDots.map((animation) => (
-            <span key={animation} aria-hidden className={cx("size-2 rounded-full bg-primary", animation)} />
+            <span key={animation} aria-hidden className={cx("size-2 rounded-full bg-muted", animation)} />
           ))}
           <span className="sr-only">{t("typing")}</span>
         </span>
@@ -73,8 +73,8 @@ type WelcomeProps = {
 };
 
 const welcomeEntrance =
-  "transition-[opacity,translate,scale] duration-280 ease-out starting:translate-y-4 starting:scale-95 starting:opacity-0";
-const tileDelays = ["delay-150", "delay-190", "delay-230", "delay-270"] as const;
+  "transition-[opacity,translate,scale] duration-200 ease-out starting:translate-y-4 starting:scale-95 starting:opacity-0";
+const tileDelays = ["delay-30", "delay-50", "delay-70", "delay-90"] as const;
 
 function Welcome({ userName, onAsk }: WelcomeProps) {
   const t = useTranslations("assistant");
@@ -82,18 +82,16 @@ function Welcome({ userName, onAsk }: WelcomeProps) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center sm:gap-8">
       <div className="flex flex-col items-center gap-4">
-        <span className={cx(welcomeEntrance, "delay-80 lg:hidden")}>
-          <span className="animate-float flex">
-            <AssistantOrb size="lg" alive />
-          </span>
+        <span className={cx(welcomeEntrance, "lg:hidden")}>
+          <AssistantOrb size="lg" />
         </span>
-        <h3 className={cx("text-title tracking-display text-foreground sm:text-display", welcomeEntrance, "delay-100")}>
+        <h3 className={cx("text-title tracking-display text-foreground sm:text-display", welcomeEntrance, "delay-20")}>
           {t.rich("greeting", {
             name: userName,
             accent: (chunks) => <span className="text-primary-text">{chunks}</span>,
           })}
         </h3>
-        <p className={cx("max-w-auth text-base text-muted", welcomeEntrance, "delay-120")}>{t("intro")}</p>
+        <p className={cx("max-w-auth text-base text-muted", welcomeEntrance, "delay-40")}>{t("intro")}</p>
       </div>
       <ul className="grid w-full grid-cols-2 gap-3 sm:gap-4">
         {suggestions.map(({ key, icon: Icon }, index) => (
@@ -200,8 +198,8 @@ export function AssistantThread({ chat, open, userName, onNavigate }: AssistantT
   return (
     <div className="relative isolate flex min-h-0 flex-1 flex-col">
       <span aria-hidden className="assistant-canvas absolute inset-0 -z-10 overflow-clip">
-        <span className="animate-drift absolute -top-24 -right-16 size-80 rounded-full bg-primary/10 blur-3xl" />
-        <span className="animate-drift-reverse absolute -bottom-24 -left-16 size-80 rounded-full bg-accent-400/10 blur-3xl" />
+        <span className="absolute -top-24 -right-16 size-80 rounded-full bg-primary/10 blur-3xl" />
+        <span className="absolute -bottom-24 -left-16 size-80 rounded-full bg-accent-400/10 blur-3xl" />
       </span>
       <span
         aria-hidden

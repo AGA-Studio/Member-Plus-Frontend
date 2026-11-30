@@ -69,7 +69,7 @@ export function AssistantHistory({ conversations, activeId, onNew, onSelect, onR
                   <span
                     aria-hidden
                     className={cx(
-                      "pointer-events-none absolute inset-y-3 left-0 w-1 rounded-full bg-accent-400 transition-[opacity,scale] duration-200 ease-out",
+                      "pointer-events-none absolute inset-y-3 left-0 w-1 rounded-full bg-white transition-[opacity,scale] duration-200 ease-out",
                       !current && "scale-y-50 opacity-0",
                     )}
                   />

@@ -24,7 +24,7 @@ export function ScrollReveal({ origin, children }: ScrollRevealProps) {
     <div
       ref={ref}
       className={cx(
-        "transition-[opacity,translate,scale] duration-300 ease-out",
+        "transition-[opacity,translate,scale] duration-250 ease-out",
         origin === "right" ? "origin-bottom-right" : "origin-bottom-left",
         !visible && "translate-y-4 scale-95 opacity-0",
       )}
@@ -129,7 +129,7 @@ export function AssistantMessage({ message, onShown }: ReplyProps) {
     <li>
       <ScrollReveal origin="right">
         <div className="flex justify-end">
-          <p className="max-w-5/6 whitespace-pre-wrap wrap-anywhere rounded-xl rounded-br-xs bg-primary px-5 py-3 text-base text-primary-foreground shadow-md">
+          <p className="max-w-5/6 whitespace-pre-wrap wrap-anywhere rounded-xl rounded-br-xs border border-primary/20 bg-primary-soft px-5 py-3 text-base text-foreground shadow-sm">
             <span className="sr-only">{t("you")} </span>
             {message.content}
           </p>

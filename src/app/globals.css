@@ -101,43 +101,6 @@
   --animate-typing-second: typing-dot 1.2s ease-in-out 0.15s infinite;
   --animate-typing-third: typing-dot 1.2s ease-in-out 0.3s infinite;
 
-  --animate-halo: halo 2.8s var(--ease-out) infinite;
-  --animate-float: float 5s ease-in-out infinite;
-  --animate-drift: drift 14s ease-in-out infinite;
-  --animate-drift-reverse: drift 18s ease-in-out infinite reverse;
-
-  @keyframes halo {
-    0% {
-      opacity: 0.45;
-      transform: scale(1);
-    }
-    70%,
-    100% {
-      opacity: 0;
-      transform: scale(1.6);
-    }
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-0.5rem);
-    }
-  }
-
-  @keyframes drift {
-    0%,
-    100% {
-      transform: translate(0, 0) scale(1);
-    }
-    50% {
-      transform: translate(-2rem, 1.5rem) scale(1.15);
-    }
-  }
-
   @keyframes typing-dot {
     0%,
     60%,

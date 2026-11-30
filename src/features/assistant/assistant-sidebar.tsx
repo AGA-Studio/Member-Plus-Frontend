@@ -12,10 +12,10 @@ type HistoryProps = ComponentProps<typeof AssistantHistory>;
 function Glows() {
   return (
     <>
-      <span aria-hidden className="animate-drift absolute -top-24 -left-20 -z-10 size-72 rounded-full bg-brand-600/50 blur-3xl" />
+      <span aria-hidden className="absolute -top-24 -left-20 -z-10 size-72 rounded-full bg-brand-600/50 blur-3xl" />
       <span
         aria-hidden
-        className="animate-drift-reverse absolute -right-24 bottom-8 -z-10 size-64 rounded-full bg-accent-400/20 blur-3xl"
+        className="absolute -right-24 bottom-8 -z-10 size-64 rounded-full bg-accent-400/20 blur-3xl"
       />
     </>
   );
@@ -28,7 +28,7 @@ export function AssistantRail(props: HistoryProps) {
     <aside className="relative isolate hidden w-80 shrink-0 flex-col gap-6 overflow-clip bg-brand-950 p-5 text-white lg:flex">
       <Glows />
       <div aria-hidden className="flex h-11 shrink-0 items-center gap-3">
-        <AssistantOrb alive />
+        <AssistantOrb />
         <p className="truncate font-display text-subheading font-bold">{t("title")}</p>
       </div>
       <AssistantHistory {...props} />

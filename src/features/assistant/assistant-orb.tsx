@@ -9,17 +9,15 @@ const sizes = {
 
 type AssistantOrbProps = {
   size?: keyof typeof sizes;
-  alive?: boolean;
   className?: string;
 };
 
-export function AssistantOrb({ size = "md", alive = false, className }: AssistantOrbProps) {
+export function AssistantOrb({ size = "md", className }: AssistantOrbProps) {
   return (
-    <span aria-hidden className={cx("relative isolate flex shrink-0", className)}>
-      {alive ? <span className="animate-halo absolute inset-0 -z-10 rounded-full bg-primary" /> : null}
+    <span aria-hidden className={cx("flex shrink-0", className)}>
       <span
         className={cx(
-          "flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-primary/20",
+          "flex items-center justify-center rounded-full bg-primary-soft text-primary-text shadow-md ring-primary/20",
           sizes[size].orb,
         )}
       >

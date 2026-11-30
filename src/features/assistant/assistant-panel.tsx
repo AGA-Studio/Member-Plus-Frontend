@@ -113,7 +113,7 @@ export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanel
         <AssistantRail {...history} />
         <div inert={historyOpen} className="flex min-w-0 flex-1 flex-col">
           <header className="relative isolate overflow-clip rounded-b-xl bg-brand-950 text-white shadow-md lg:rounded-none lg:bg-background lg:text-foreground lg:shadow-none">
-            <span aria-hidden className="animate-drift absolute -top-16 right-8 -z-10 size-40 rounded-full bg-brand-600/60 blur-3xl lg:hidden" />
+            <span aria-hidden className="absolute -top-16 right-8 -z-10 size-40 rounded-full bg-brand-600/60 blur-3xl lg:hidden" />
             <div className="mx-auto flex h-20 w-full max-w-cashier items-center gap-2 px-4 lg:h-18">
               <button
                 ref={historyButtonRef}
@@ -158,7 +158,7 @@ export function AssistantPanel({ open, userName, chat, onClose }: AssistantPanel
           <AssistantComposer chat={chat} inputRef={inputRef} />
         </div>
         <AssistantDrawer {...history} open={historyOpen} onClose={closeHistory} />
-        <span aria-hidden className="assistant-veil pointer-events-none absolute inset-0 z-20 bg-primary text-primary-foreground">
+        <span aria-hidden className="assistant-veil pointer-events-none absolute inset-0 z-20 bg-brand-950 text-white dark:bg-brand-900">
           <AssistantMark className="assistant-veil-mark absolute size-6" />
         </span>
       </div>
