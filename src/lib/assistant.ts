@@ -178,3 +178,123 @@ const revealTicks = 60;
 export function revealStep(totalWords: number): number {
   return Math.max(1, Math.ceil(totalWords / revealTicks));
 }
+
+export type Conversation = {
+  id: string;
+  title: string;
+  messages: AssistantMessage[];
+  sessionId: string | null;
+  pending: boolean;
+  failure: AssistantFailure | null;
+  updatedAt: number;
+};
+
+export type ChatState = { conversations: Conversation[]; activeId: string | null };
+
+export type ChatAction =
+  | { type: "asked"; conversationId: string; message: AssistantMessage; at: number }
+  | { type: "retried"; conversationId: string }
+  | { type: "replied"; conversationId: string; message: AssistantMessage; sessionId: string; at: number }
+  | { type: "failed"; conversationId: string; failure: AssistantFailure }
+  | { type: "selected"; conversationId: string | null }
+  | { type: "removed"; conversationId: string }
+  | { type: "shown"; messageId: string }
+  | { type: "cleared" };
+
+export const emptyChatState: ChatState = { conversations: [], activeId: null };
+
+const titleMaxLength = 80;
+
+export function conversationTitle(content: string): string {
+  return content.replace(/\s+/g, " ").trim().slice(0, titleMaxLength);
+}
+
+function changeConversation(
+  state: ChatState,
+  conversationId: string,
+  change: (conversation: Conversation) => Conversation,
+): ChatState {
+  return {
+    ...state,
+    conversations: state.conversations.map((conversation) =>
+      conversation.id === conversationId ? change(conversation) : conversation,
+    ),
+  };
+}
+
+function moveToTop(state: ChatState, conversationId: string): ChatState {
+  const moved = state.conversations.filter((conversation) => conversation.id === conversationId);
+  const others = state.conversations.filter((conversation) => conversation.id !== conversationId);
+
+  return { ...state, conversations: [...moved, ...others] };
+}
+
+export function chatReducer(state: ChatState, action: ChatAction): ChatState {
+  switch (action.type) {
+    case "asked": {
+      const { conversationId, message, at } = action;
+      const existing = state.conversations.find((conversation) => conversation.id === conversationId);
+      const conversation: Conversation = {
+        id: conversationId,
+        title: existing?.title ?? conversationTitle(message.content),
+        messages: [...(existing?.messages ?? []).map((previous) => ({ ...previous, fresh: false })), message],
+        sessionId: existing?.sessionId ?? null,
+        pending: true,
+        failure: null,
+        updatedAt: at,
+      };
+      const others = state.conversations.filter((other) => other.id !== conversationId);
+
+      return { conversations: [conversation, ...others], activeId: conversationId };
+    }
+    case "retried":
+      return changeConversation(state, action.conversationId, (conversation) => ({
+        ...conversation,
+        pending: true,
+        failure: null,
+      }));
+    case "replied": {
+      const changed = changeConversation(state, action.conversationId, (conversation) => ({
+        ...conversation,
+        messages: [...conversation.messages, action.message],
+        sessionId: action.sessionId,
+        pending: false,
+        updatedAt: action.at,
+      }));
+
+      return moveToTop(changed, action.conversationId);
+    }
+    case "failed":
+      return changeConversation(state, action.conversationId, (conversation) => ({
+        ...conversation,
+        pending: false,
+        failure: action.failure,
+      }));
+    case "selected": {
+      const known = state.conversations.some((conversation) => conversation.id === action.conversationId);
+
+      return { ...state, activeId: known ? action.conversationId : null };
+    }
+    case "removed":
+      return {
+        conversations: state.conversations.filter((conversation) => conversation.id !== action.conversationId),
+        activeId: state.activeId === action.conversationId ? null : state.activeId,
+      };
+    case "shown":
+      return {
+        ...state,
+        conversations: state.conversations.map((conversation) =>
+          conversation.messages.some((message) => message.id === action.messageId && message.fresh)
+            ? {
+                ...conversation,
+                messages: conversation.messages.map((message) =>
+                  message.id === action.messageId ? { ...message, fresh: false } : message,
+                ),
+              }
+            : conversation,
+        ),
+      };
+    case "cleared":
+      return emptyChatState;
+  }
+}

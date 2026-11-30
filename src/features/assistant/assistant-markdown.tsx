@@ -75,10 +75,10 @@ export function AssistantMarkdown({ blocks, animated }: AssistantMarkdownProps) 
         return (
           <div key={blockIndex} className="max-w-full overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-left text-sm tabular-nums">
-              <thead className="bg-surface-muted">
+              <thead className="bg-primary-soft text-primary-text">
                 <tr>
                   {block.head.map((cell, cellIndex) => (
-                    <th key={cellIndex} scope="col" className="px-3 py-2 font-semibold">
+                    <th key={cellIndex} scope="col" className="px-3 py-2 font-semibold whitespace-nowrap">
                       <Words segments={cell} animated={animated} />
                     </th>
                   ))}
@@ -88,7 +88,7 @@ export function AssistantMarkdown({ blocks, animated }: AssistantMarkdownProps) 
                 {block.rows.map((row, rowIndex) => (
                   <tr key={rowIndex} className="border-t border-border">
                     {row.map((cell, cellIndex) => (
-                      <td key={cellIndex} className="px-3 py-2">
+                      <td key={cellIndex} className="px-3 py-2 whitespace-nowrap">
                         <Words segments={cell} animated={animated} />
                       </td>
                     ))}

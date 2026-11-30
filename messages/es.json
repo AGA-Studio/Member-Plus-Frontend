@@ -1232,11 +1232,7 @@
     "subtitle": "Datos de tu negocio",
     "close": "Cerrar el asistente",
     "newChat": "Nueva conversación",
-    "newChatTitle": "Empezar una conversación nueva",
-    "newChatBody": "Se borra esta conversación. No se puede recuperar.",
-    "newChatKeep": "Conservar",
-    "newChatConfirm": "Borrar y empezar",
-    "greeting": "Hola, {name}",
+    "greeting": "Hola, <accent>{name}</accent>",
     "intro": "Pregúntame por tus clientes, movimientos y niveles. Solo consulto; no cambio nada.",
     "suggestions": {
       "customers": "¿Cuántos clientes activos tengo?",
@@ -1264,6 +1260,33 @@
       "offline": "Sin conexión. Revisa tu internet.",
       "stopped": "Detuviste la respuesta.",
       "sessionExpired": "Tu sesión terminó."
-    }
+    },
+    "readOnly": "Solo lectura: no cambio nada en tu negocio.",
+    "quickQuestions": "Preguntas rápidas",
+    "hints": {
+      "customers": "Cuántos están activos hoy",
+      "expiring": "A quién conviene avisar",
+      "movements": "Lo último que se cobró",
+      "tiers": "Descuentos, puntos y cashback"
+    },
+    "chips": {
+      "customers": "Clientes activos",
+      "expiring": "Por vencer",
+      "movements": "Movimientos",
+      "tiers": "Niveles"
+    },
+    "history": "Conversaciones",
+    "historyEmpty": "Aquí aparecerán tus conversaciones.",
+    "historyNote": "Las conversaciones se borran al recargar o cerrar sesión.",
+    "openHistory": "Ver conversaciones",
+    "closeHistory": "Cerrar conversaciones",
+    "answering": "Respondiendo",
+    "noAnswer": "Sin respuesta",
+    "deleteChat": "Borrar la conversación {title}",
+    "deleteTitle": "Borrar conversación",
+    "deleteBody": "Se borra «{title}». No se puede recuperar.",
+    "deleteKeep": "Conservar",
+    "deleteConfirm": "Borrar",
+    "deleted": "Conversación borrada"
   }
 }

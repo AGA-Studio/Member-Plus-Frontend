@@ -1,19 +1,18 @@
 "use client";
 
-import { ArrowDown, ArrowRight, CircleAlert, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, CircleAlert, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import type { AssistantFailure } from "@/lib/assistant";
 import { cx } from "@/lib/cx";
-import { revealClasses } from "@/lib/motion";
-import { AssistantMark } from "./assistant-mark";
-import { AssistantAvatar, AssistantMessage, ScrollReveal } from "./assistant-message";
-import type { AssistantChat } from "./use-assistant-chat";
+import { AssistantMessage, ScrollReveal } from "./assistant-message";
+import { AssistantOrb } from "./assistant-orb";
+import { suggestions } from "./suggestions";
+import type { AssistantChat } from "./use-assistant-chats";
 
 const bottomThreshold = 80;
-const suggestionKeys = ["customers", "expiring", "movements", "tiers"] as const;
 const typingDots = ["animate-typing-first", "animate-typing-second", "animate-typing-third"] as const;
 
 function Typing() {
@@ -22,10 +21,10 @@ function Typing() {
   return (
     <ScrollReveal origin="left">
       <div role="status" className="flex items-center gap-3">
-        <AssistantAvatar />
-        <span className="flex h-10 items-center gap-1.5 rounded-xl rounded-bl-xs bg-surface-muted px-4">
+        <AssistantOrb size="sm" alive />
+        <span className="flex h-11 items-center gap-1.5 rounded-xl rounded-tl-xs border border-border bg-surface px-4 shadow-sm">
           {typingDots.map((animation) => (
-            <span key={animation} aria-hidden className={cx("size-2 rounded-full bg-muted", animation)} />
+            <span key={animation} aria-hidden className={cx("size-2 rounded-full bg-primary", animation)} />
           ))}
           <span className="sr-only">{t("typing")}</span>
         </span>
@@ -45,8 +44,10 @@ function Failure({ failure, onRetry, onNavigate }: FailureProps) {
 
   return (
     <ScrollReveal origin="left">
-      <div role="alert" className="flex items-start gap-3 rounded-lg border border-border bg-surface p-4">
-        <CircleAlert aria-hidden strokeWidth={1.75} className="mt-0.5 size-5 shrink-0 text-warning-text" />
+      <div role="alert" className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-warning-soft text-warning-text">
+          <CircleAlert aria-hidden strokeWidth={1.75} className="size-5" />
+        </span>
         <div className="flex flex-col items-start gap-3">
           <p className="text-base text-foreground">{t(`failures.${failure}`)}</p>
           {failure === "planRequired" ? (
@@ -71,27 +72,49 @@ type WelcomeProps = {
   onAsk: (question: string) => void;
 };
 
+const welcomeEntrance =
+  "transition-[opacity,translate,scale] duration-280 ease-out starting:translate-y-4 starting:scale-95 starting:opacity-0";
+const tileDelays = ["delay-150", "delay-190", "delay-230", "delay-270"] as const;
+
 function Welcome({ userName, onAsk }: WelcomeProps) {
   const t = useTranslations("assistant");
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-8 py-8 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center sm:gap-8">
       <div className="flex flex-col items-center gap-4">
-        <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-[opacity,scale,rotate] delay-200 duration-300 ease-out starting:-rotate-45 starting:scale-50 starting:opacity-0">
-          <AssistantMark className="size-8" />
+        <span className={cx(welcomeEntrance, "delay-80 lg:hidden")}>
+          <span className="animate-float flex">
+            <AssistantOrb size="lg" alive />
+          </span>
         </span>
-        <h3 className={cx("text-title text-foreground", revealClasses(5))}>{t("greeting", { name: userName })}</h3>
-        <p className={cx("text-base text-muted", revealClasses(5))}>{t("intro")}</p>
+        <h3 className={cx("text-title tracking-display text-foreground sm:text-display", welcomeEntrance, "delay-100")}>
+          {t.rich("greeting", {
+            name: userName,
+            accent: (chunks) => <span className="text-primary-text">{chunks}</span>,
+          })}
+        </h3>
+        <p className={cx("max-w-auth text-base text-muted", welcomeEntrance, "delay-120")}>{t("intro")}</p>
       </div>
-      <ul className="grid w-full gap-3 sm:grid-cols-2">
-        {suggestionKeys.map((key, index) => (
-          <li key={key} className={revealClasses(index + 2)}>
+      <ul className="grid w-full grid-cols-2 gap-3 sm:gap-4">
+        {suggestions.map(({ key, icon: Icon }, index) => (
+          <li key={key} className={cx(welcomeEntrance, tileDelays[index])}>
             <button
               type="button"
               onClick={() => onAsk(t(`suggestions.${key}`))}
-              className="flex h-full min-h-13 w-full items-center rounded-lg border border-border bg-surface px-4 py-3 text-left text-base text-foreground shadow-xs transition-[background-color,border-color,transform] duration-150 ease-out hover:border-primary hover:bg-primary-soft active:scale-97"
+              className="group flex h-full w-full flex-col items-start gap-3 rounded-xl border border-border bg-surface p-4 text-left shadow-sm transition-[background-color,border-color,translate,scale,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-primary hover:shadow-md active:scale-97 sm:p-5"
             >
-              {t(`suggestions.${key}`)}
+              <span className="flex w-full items-center justify-between">
+                <span className="flex size-11 items-center justify-center rounded-md bg-primary-soft text-primary-text transition-[scale,rotate] duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6">
+                  <Icon aria-hidden strokeWidth={1.75} className="size-5" />
+                </span>
+                <ArrowUpRight
+                  aria-hidden
+                  strokeWidth={1.75}
+                  className="size-5 text-muted transition-[translate,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary-text"
+                />
+              </span>
+              <span className="text-sm font-semibold text-foreground sm:text-base">{t(`suggestions.${key}`)}</span>
+              <span className="hidden text-sm text-muted sm:block">{t(`hints.${key}`)}</span>
             </button>
           </li>
         ))}
@@ -120,6 +143,10 @@ export function AssistantThread({ chat, open, userName, onNavigate }: AssistantT
   const scrollToBottom = useCallback((smooth: boolean) => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
+    if (scroller.dataset.empty) {
+      scroller.scrollTop = 0;
+      return;
+    }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     scroller.scrollTo({ top: scroller.scrollHeight, behavior: smooth && !reduced ? "smooth" : "auto" });
@@ -171,7 +198,11 @@ export function AssistantThread({ chat, open, userName, onNavigate }: AssistantT
   const empty = messages.length === 0;
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className="relative isolate flex min-h-0 flex-1 flex-col">
+      <span aria-hidden className="assistant-canvas absolute inset-0 -z-10 overflow-clip">
+        <span className="animate-drift absolute -top-24 -right-16 size-80 rounded-full bg-primary/10 blur-3xl" />
+        <span className="animate-drift-reverse absolute -bottom-24 -left-16 size-80 rounded-full bg-accent-400/10 blur-3xl" />
+      </span>
       <span
         aria-hidden
         className={cx(
@@ -179,8 +210,13 @@ export function AssistantThread({ chat, open, userName, onNavigate }: AssistantT
           !scrolled && "opacity-0",
         )}
       />
-      <div ref={scrollerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto overscroll-contain">
-        <div ref={contentRef} className="mx-auto flex min-h-full w-full max-w-form flex-col px-4 py-6">
+      <div
+        ref={scrollerRef}
+        data-empty={empty || undefined}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-auto overscroll-contain"
+      >
+        <div ref={contentRef} className="mx-auto flex min-h-full w-full max-w-cashier flex-col px-4 py-6">
           {empty ? (
             <Welcome userName={userName} onAsk={chat.send} />
           ) : (

@@ -101,6 +101,43 @@
   --animate-typing-second: typing-dot 1.2s ease-in-out 0.15s infinite;
   --animate-typing-third: typing-dot 1.2s ease-in-out 0.3s infinite;
 
+  --animate-halo: halo 2.8s var(--ease-out) infinite;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-drift: drift 14s ease-in-out infinite;
+  --animate-drift-reverse: drift 18s ease-in-out infinite reverse;
+
+  @keyframes halo {
+    0% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-0.5rem);
+    }
+  }
+
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    50% {
+      transform: translate(-2rem, 1.5rem) scale(1.15);
+    }
+  }
+
   @keyframes typing-dot {
     0%,
     60%,
@@ -234,6 +271,95 @@
 }
 
 @layer components {
+  .assistant-dialog {
+    --assistant-origin-x: calc(100% - 2.75rem);
+    --assistant-origin-y: calc(100% - 7.25rem);
+    transition: display 240ms allow-discrete, overlay 240ms allow-discrete;
+  }
+
+  .assistant-dialog[open] {
+    transition-duration: 280ms;
+  }
+
+  .group\/shell:has([data-sticky-bar]) .assistant-dialog {
+    --assistant-origin-y: calc(100% - 12.25rem);
+  }
+
+  @media (width >= 64rem) {
+    .assistant-dialog {
+      --assistant-origin-x: calc(100% - 3.25rem);
+      --assistant-origin-y: calc(100% - 3.25rem);
+    }
+
+    .group\/shell:has([data-sticky-bar]) .assistant-dialog {
+      --assistant-origin-y: calc(100% - 8.25rem);
+    }
+  }
+
+  .assistant-surface {
+    clip-path: circle(1.75rem at var(--assistant-origin-x) var(--assistant-origin-y));
+    transition: clip-path 240ms var(--ease-in-out);
+  }
+
+  .assistant-dialog[open] .assistant-surface {
+    clip-path: circle(142% at var(--assistant-origin-x) var(--assistant-origin-y));
+    transition-duration: 280ms;
+
+    @starting-style {
+      clip-path: circle(1.75rem at var(--assistant-origin-x) var(--assistant-origin-y));
+    }
+  }
+
+  .assistant-veil {
+    opacity: 1;
+    transition: opacity 170ms var(--ease-out);
+  }
+
+  .assistant-dialog[open] .assistant-veil {
+    opacity: 0;
+    transition-delay: 80ms;
+    transition-duration: 200ms;
+
+    @starting-style {
+      opacity: 1;
+    }
+  }
+
+  .assistant-veil-mark {
+    top: var(--assistant-origin-y);
+    left: var(--assistant-origin-x);
+    translate: -50% -50%;
+  }
+
+  .assistant-canvas {
+    background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+    background-size: 1.5rem 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .assistant-surface,
+    .assistant-dialog[open] .assistant-surface {
+      clip-path: none;
+    }
+
+    .assistant-surface {
+      opacity: 0;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .assistant-dialog[open] .assistant-surface {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    .assistant-veil {
+      display: none;
+    }
+  }
+
   .table-reveal > tr,
   .row-reveal > li {
     --row: 0;
