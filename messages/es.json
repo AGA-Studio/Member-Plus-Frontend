@@ -1128,6 +1128,21 @@
       "counter": "Mostrador",
       "business": "Negocio",
       "chain": "Cadena"
+    },
+    "locks": {
+      "title": "Tu plan no lo incluye",
+      "buttonLabel": "{action} (bloqueado por tu plan)",
+      "viewPlans": "Ver planes",
+      "upgrade": "Lo incluye el plan {plan}.",
+      "askAdmin": "Pide a tu administrador que cambie el plan.",
+      "history": "Tu plan muestra los últimos {days, number} días de movimientos.",
+      "messages": {
+        "images": "Subir fotos y logo no está en tu plan.",
+        "exports": "Exportar a CSV no está en tu plan.",
+        "ai": "El asistente de IA no está en tu plan.",
+        "customers": "Llegaste al límite de clientes de tu plan.",
+        "users": "Llegaste al límite de usuarios de tu plan."
+      }
     }
   },
   "platform": {
@@ -1268,6 +1283,7 @@
     "newChatTitle": "Empezar una conversación nueva",
     "newChatBody": "Se borra esta conversación. No se puede recuperar.",
     "newChatKeep": "Conservar",
-    "newChatConfirm": "Borrar y empezar"
+    "newChatConfirm": "Borrar y empezar",
+    "openLocked": "Asistente bloqueado por tu plan"
   }
 }

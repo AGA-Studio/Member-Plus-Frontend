@@ -11,8 +11,7 @@ import { toFieldErrors, type CustomerFieldErrors } from "@/lib/customer-errors";
 import { exportMovementsCsv, type MovementExport, type MovementPeriod } from "@/lib/api/purchases";
 import { paymentMethods, type PaymentMethod } from "@/lib/domain";
 import { parseAmountToCents } from "@/lib/format";
-import { managementRoles } from "@/lib/roles";
-import { requireActionUser } from "@/lib/session";
+import { requireActionPermission } from "@/lib/session";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -51,7 +50,7 @@ export async function createMembershipAction(
   _previousState: NewMembershipState,
   formData: FormData,
 ): Promise<NewMembershipState> {
-  await requireActionUser(managementRoles);
+  await requireActionPermission("customers.manage");
 
   const values = {
     fullName: readText(formData, "fullName"),
@@ -113,7 +112,7 @@ export async function createMembershipAction(
 export type SendCardEmailState = { ok: true } | { ok: false; reason: "rateLimited" | "failed" };
 
 export async function sendCardEmailAction(id: number): Promise<SendCardEmailState> {
-  await requireActionUser(managementRoles);
+  await requireActionPermission("customers.manage");
 
   const result = await sendCardEmail(id);
   if (result.ok) return { ok: true };
@@ -124,7 +123,7 @@ export async function sendCardEmailAction(id: number): Promise<SendCardEmailStat
 export type CardLinkState = { ok: true; url: string } | { ok: false };
 
 export async function createCardLinkAction(id: number): Promise<CardLinkState> {
-  await requireActionUser(managementRoles);
+  await requireActionPermission("customers.manage");
 
   const result = await createCardLink(id);
 
@@ -142,7 +141,7 @@ export async function renewMembershipAction(
   _previousState: RenewMembershipState,
   formData: FormData,
 ): Promise<RenewMembershipState> {
-  await requireActionUser(managementRoles);
+  await requireActionPermission("customers.manage");
 
   const values = {
     levelId: readText(formData, "levelId"),
@@ -178,7 +177,7 @@ export async function updateCustomerAction(
   _previousState: EditCustomerState,
   formData: FormData,
 ): Promise<EditCustomerState> {
-  await requireActionUser(managementRoles);
+  await requireActionPermission("customers.manage");
 
   const values = {
     fullName: readText(formData, "fullName"),
@@ -220,7 +219,7 @@ export async function updateCustomerAction(
 }
 
 export async function removeCustomerPhotoAction(id: number): Promise<boolean> {
-  await requireActionUser(managementRoles);
+  await requireActionPermission("customers.manage");
 
   const removed = await removeMemberPhoto(id);
   if (removed) revalidatePath("/", "layout");
@@ -229,7 +228,7 @@ export async function removeCustomerPhotoAction(id: number): Promise<boolean> {
 }
 
 export async function cancelMembershipAction(id: number): Promise<boolean> {
-  await requireActionUser(managementRoles);
+  await requireActionPermission("customers.manage");
 
   const cancelled = await cancelMember(id);
   if (cancelled) revalidatePath("/", "layout");
@@ -262,7 +261,7 @@ export async function updateLevelAction(
   _previousState: EditLevelState,
   formData: FormData,
 ): Promise<EditLevelState> {
-  await requireActionUser(["admin"]);
+  await requireActionPermission("tiers.manage");
 
   const values = {
     price: readText(formData, "price"),
@@ -301,7 +300,7 @@ export async function exportMovementsAction(filters: {
   query?: string;
   period: MovementPeriod;
 }): Promise<MovementExport> {
-  await requireActionUser(managementRoles);
+  await requireActionPermission("movements.read");
 
   return exportMovementsCsv(filters);
 }
@@ -312,7 +311,7 @@ export type LogoState = {
 };
 
 export async function uploadLogoAction(_previousState: LogoState, formData: FormData): Promise<LogoState> {
-  await requireActionUser(["admin"]);
+  await requireActionPermission("business.manage");
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { status: "idle", error: "noFile" };
@@ -325,7 +324,7 @@ export async function uploadLogoAction(_previousState: LogoState, formData: Form
 }
 
 export async function removeLogoAction(): Promise<boolean> {
-  await requireActionUser(["admin"]);
+  await requireActionPermission("business.manage");
 
   const removed = await removeLogo();
   if (removed) revalidatePath("/", "layout");

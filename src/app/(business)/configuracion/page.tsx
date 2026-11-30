@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Reveal } from "@/components/ui/reveal";
 import { LogoSection } from "@/features/business/logo-section";
 import { SettingsForm } from "@/features/business/settings-form";
-import { requireUser } from "@/lib/session";
+import { requirePermission } from "@/lib/session";
 
 export const instant = false;
 
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SettingsPage() {
   await connection();
-  const user = await requireUser(["admin"]);
+  const user = await requirePermission("business.manage");
   const t = await getTranslations("business.settings");
 
   return (

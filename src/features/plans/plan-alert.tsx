@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
-import { useViewerRole } from "@/features/auth/viewer-role";
+import { useCanManagePlan } from "./plan-access";
 
 type PlanAlertProps = {
   attempt: unknown;
@@ -15,7 +15,7 @@ type PlanAlertProps = {
 
 export function PlanAlert({ attempt, onNavigate, children }: PlanAlertProps) {
   const t = useTranslations("plans");
-  const role = useViewerRole();
+  const canManage = useCanManagePlan();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export function PlanAlert({ attempt, onNavigate, children }: PlanAlertProps) {
     <div ref={ref}>
       <Alert tone="danger">
         <p>{children}</p>
-        {role === "admin" ? (
+        {canManage ? (
           <Link
             href="/plan"
             onClick={onNavigate}

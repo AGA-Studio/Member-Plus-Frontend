@@ -15,7 +15,3 @@ export const roleHomePaths: Record<UserRole, string> = {
   admin: "/panel",
   platform: "/plataforma",
 };
-
-export const managementRoles: UserRole[] = ["admin", "manager"];
-
-export const counterRoles: UserRole[] = ["cashier", "manager"];

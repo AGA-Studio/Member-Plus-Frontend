@@ -1,9 +1,9 @@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PlatformHeader } from "@/features/platform/platform-header";
-import { requireUser } from "@/lib/session";
+import { requirePermission } from "@/lib/session";
 
 export default async function PlatformLayout({ children }: LayoutProps<"/plataforma">) {
-  await requireUser(["platform"]);
+  await requirePermission("platform");
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Lock, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useState, useTransition } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -9,7 +9,9 @@ import { Dialog } from "@/components/ui/dialog";
 import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast-provider";
+import { usePlanLock } from "@/features/plans/plan-access";
 import { PlanAlert } from "@/features/plans/plan-alert";
+import { PlanLockButton, PlanLockDialog } from "@/features/plans/plan-lock";
 import type { BusinessUser } from "@/lib/api/users";
 import { useAttempt, useGuardedAction } from "@/lib/use-action-guard";
 import { useNotifyOnce } from "@/lib/use-notify-once";
@@ -35,6 +37,8 @@ export function NewUserButton() {
   const visible = open && !(state.status === "created" && state !== acknowledgedState);
 
   useNotifyOnce(state, state.status === "created", () => show("success", toasts("userCreated")));
+  const full = usePlanLock("users");
+  const [lockOpen, setLockOpen] = useState(false);
 
   function openDialog() {
     setAcknowledgedState(state);
@@ -44,10 +48,15 @@ export function NewUserButton() {
 
   return (
     <>
-      <Button onClick={openDialog}>
-        <Plus aria-hidden strokeWidth={1.75} className="size-5" />
+      <Button onClick={full ? () => setLockOpen(true) : openDialog}>
+        {full ? (
+          <Lock aria-hidden strokeWidth={1.75} className="size-5" />
+        ) : (
+          <Plus aria-hidden strokeWidth={1.75} className="size-5" />
+        )}
         {t("new.trigger")}
       </Button>
+      <PlanLockDialog kind="users" open={lockOpen} onClose={() => setLockOpen(false)} />
       <Dialog open={visible} onClose={() => setOpen(false)} title={t("new.title")}>
         <form key={formKey} action={formAction} noValidate className="flex flex-col gap-5">
           <p className="text-base text-muted">{t("new.description")}</p>
@@ -122,6 +131,7 @@ export function UserRowActions({ user, isSelf }: UserRowActionsProps) {
   const [formKey, setFormKey] = useState(0);
   const [deactivateOpen, setDeactivateOpen] = useState(false);
   const [changing, startChanging] = useTransition();
+  const full = usePlanLock("users");
   const initialState: EditUserState = { status: "idle", values: { name: user.name, email: user.email }, errors: {} };
   const guardedUpdate = useGuardedAction(updateUserAction.bind(null, user.id), t("errors.unavailable"));
   const [state, formAction, saving] = useActionState(guardedUpdate, initialState);
@@ -161,6 +171,8 @@ export function UserRowActions({ user, isSelf }: UserRowActionsProps) {
           <Button variant="ghost" size="sm" onClick={() => setDeactivateOpen(true)}>
             {t("actions.deactivate")}
           </Button>
+        ) : full ? (
+          <PlanLockButton kind="users" label={t("actions.reactivate")} variant="ghost" size="sm" />
         ) : (
           <Button variant="ghost" size="sm" loading={changing} onClick={() => changeActive(true)}>
             {t("actions.reactivate")}

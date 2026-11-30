@@ -1,3 +1,5 @@
+import type { Permission } from "./permissions";
+
 export type Tier = "bronze" | "silver" | "gold" | "onyx";
 
 export type MemberStatus = "active" | "expired" | "cancelled";
@@ -80,6 +82,8 @@ export type SessionUser = {
   businessPrimaryColor: string | null;
   businessPrimaryForeground: string | null;
   photoUrl: string | null;
+  permissions: Permission[];
+  plan: PlanState | null;
 };
 
 export type Page<T> = {
@@ -140,6 +144,12 @@ export type Plan = {
 export type PlanUsageItem = {
   used: number;
   limit: number | null;
+};
+
+export type PlanState = {
+  features: { images: boolean; exports: boolean; ai: boolean };
+  usage: { customers: PlanUsageItem; users: PlanUsageItem } | null;
+  historyDays: number | null;
 };
 
 export type PlanSummary = {

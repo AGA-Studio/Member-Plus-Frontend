@@ -9,12 +9,12 @@ import { BusinessLogo } from "@/components/ui/business-logo";
 import { Logo } from "@/components/ui/logo";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cx } from "@/lib/cx";
-import type { UserRole } from "@/lib/domain";
+import { can, type Permission } from "@/lib/permissions";
 import { LogoDialog } from "./logo-dialog";
 import { navItemsFor, navSections } from "./nav-items";
 
 type SidebarProps = {
-  role: UserRole;
+  permissions: Permission[];
   businessName: string;
   businessInitials: string;
   businessLogoUrl: string | null;
@@ -23,7 +23,7 @@ type SidebarProps = {
 const labelEnter =
   "transition-opacity duration-200 ease-out delay-100 starting:opacity-0";
 
-export function Sidebar({ role, businessName, businessInitials, businessLogoUrl }: SidebarProps) {
+export function Sidebar({ permissions, businessName, businessInitials, businessLogoUrl }: SidebarProps) {
   const t = useTranslations("business");
   const pathname = usePathname();
   const panelId = useId();
@@ -31,7 +31,7 @@ export function Sidebar({ role, businessName, businessInitials, businessLogoUrl 
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const linkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const [expanded, setExpanded] = useState(false);
-  const items = navItemsFor(role);
+  const items = navItemsFor(permissions);
   const activeIndex = items.findIndex(
     ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
   );
@@ -179,7 +179,7 @@ export function Sidebar({ role, businessName, businessInitials, businessLogoUrl 
         </nav>
 
         <div className="flex shrink-0 flex-col border-t border-border pt-2">
-          {role === "admin" ? (
+          {can({ permissions }, "business.manage") ? (
             <LogoDialog
               businessName={businessName}
               initials={businessInitials}

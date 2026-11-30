@@ -18,7 +18,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { Spinner } from "@/components/ui/spinner";
 import { cx } from "@/lib/cx";
 import { staggerClasses } from "@/lib/motion";
-import type { UserRole } from "@/lib/domain";
+import { can, type Permission } from "@/lib/permissions";
 import { formatMoney } from "@/lib/format";
 import {
   flattenResults,
@@ -104,12 +104,12 @@ function Highlight({ text, tokens, equivalents }: { text: string; tokens: string
 
 type GlobalSearchProps = {
   ownerId: number;
-  role: UserRole;
+  permissions: Permission[];
   locales: SearchLocaleLabels[];
   localeIndex: number;
 };
 
-export function GlobalSearch({ ownerId, role, locales, localeIndex }: GlobalSearchProps) {
+export function GlobalSearch({ ownerId, permissions, locales, localeIndex }: GlobalSearchProps) {
   const t = useTranslations("business.topbar.search");
   const movements = useTranslations("business.movements");
   const format = useFormatter();
@@ -131,7 +131,7 @@ export function GlobalSearch({ ownerId, role, locales, localeIndex }: GlobalSear
     () => ({
       localeIndex,
       locales,
-      pages: navItemsFor(role).map((item) => ({ href: item.href, key: item.key })),
+      pages: navItemsFor(permissions).map((item) => ({ href: item.href, key: item.key })),
       pageHint: t("page"),
       noConcept: movements("noConcept"),
       validUntil: (date) =>
@@ -141,7 +141,7 @@ export function GlobalSearch({ ownerId, role, locales, localeIndex }: GlobalSear
       date: (iso) => format.dateTime(new Date(iso), { day: "numeric", month: "short" }),
       inactive: t("inactive"),
     }),
-    [format, localeIndex, locales, movements, role, t],
+    [format, localeIndex, locales, movements, permissions, t],
   );
 
   const entries = useMemo(() => buildSearchEntries(source, labels), [source, labels]);
@@ -344,7 +344,7 @@ export function GlobalSearch({ ownerId, role, locales, localeIndex }: GlobalSear
           aria-activedescendant={open ? activeId : undefined}
           aria-autocomplete="list"
           aria-label={t("label")}
-          placeholder={t(role === "admin" ? "placeholder" : "operationPlaceholder")}
+          placeholder={t(can({ permissions }, "business.manage") ? "placeholder" : "operationPlaceholder")}
           autoComplete="off"
           spellCheck={false}
           value={query}

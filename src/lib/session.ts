@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { fetchSessionUser } from "@/lib/api/current-user";
-import type { SessionUser, UserRole } from "@/lib/domain";
+import type { SessionUser } from "@/lib/domain";
+import { can, canUseCounter, type Permission } from "./permissions";
 import { roleHomePaths } from "./roles";
 import { sessionCookieName } from "./session-cookie";
 
@@ -31,7 +32,9 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
 type GuardMode = "page" | "action";
 
-export async function requireUser(allowedRoles?: UserRole[], mode: GuardMode = "page"): Promise<SessionUser> {
+type Allows = (user: SessionUser) => boolean;
+
+async function guard(allows: Allows, mode: GuardMode): Promise<SessionUser> {
   const state = await getSessionState();
 
   if (state.status === "none") redirect("/login");
@@ -42,17 +45,31 @@ export async function requireUser(allowedRoles?: UserRole[], mode: GuardMode = "
   }
 
   const { user } = state;
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    redirect(`${roleHomePaths[user.role]}?toast=noAccess`);
-  }
+  if (!allows(user)) redirect(`${roleHomePaths[user.role]}?toast=noAccess`);
 
   return user;
 }
 
 export async function requireSession(): Promise<SessionUser> {
-  return requireUser();
+  return guard(() => true, "page");
 }
 
-export async function requireActionUser(allowedRoles?: UserRole[]): Promise<SessionUser> {
-  return requireUser(allowedRoles, "action");
+export async function requirePermission(permission: Permission): Promise<SessionUser> {
+  return guard((user) => can(user, permission), "page");
+}
+
+export async function requireCounter(): Promise<SessionUser> {
+  return guard(canUseCounter, "page");
+}
+
+export async function requireActionSession(): Promise<SessionUser> {
+  return guard(() => true, "action");
+}
+
+export async function requireActionPermission(permission: Permission): Promise<SessionUser> {
+  return guard((user) => can(user, permission), "action");
+}
+
+export async function requireActionCounter(): Promise<SessionUser> {
+  return guard(canUseCounter, "action");
 }

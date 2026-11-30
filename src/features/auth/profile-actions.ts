@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { removeProfilePhoto, uploadProfilePhoto } from "@/lib/api/profile-photo";
-import { requireActionUser } from "@/lib/session";
+import { requireActionSession } from "@/lib/session";
 
 export type ProfilePhotoState = {
   status: "idle" | "saved";
@@ -13,7 +13,7 @@ export async function uploadProfilePhotoAction(
   _previousState: ProfilePhotoState,
   formData: FormData,
 ): Promise<ProfilePhotoState> {
-  await requireActionUser();
+  await requireActionSession();
 
   const file = formData.get("photo");
   if (!(file instanceof File) || file.size === 0) return { status: "idle", error: "noFile" };
@@ -26,7 +26,7 @@ export async function uploadProfilePhotoAction(
 }
 
 export async function removeProfilePhotoAction(): Promise<boolean> {
-  await requireActionUser();
+  await requireActionSession();
 
   const removed = await removeProfilePhoto();
   if (removed) revalidatePath("/", "layout");

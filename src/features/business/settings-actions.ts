@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { updateBusinessSettings } from "@/lib/api/business";
-import { requireActionUser } from "@/lib/session";
+import { requireActionPermission } from "@/lib/session";
 import { normalizeHexColor } from "@/lib/tenant-theme";
 
 export type BusinessSettingsState = {
@@ -31,7 +31,7 @@ export async function updateBusinessSettingsAction(
   _previousState: BusinessSettingsState,
   formData: FormData,
 ): Promise<BusinessSettingsState> {
-  await requireActionUser(["admin"]);
+  await requireActionPermission("business.manage");
 
   const values = {
     name: readText(formData, "name"),

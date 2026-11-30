@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast-provider";
+import { usePlanLock } from "@/features/plans/plan-access";
+import { PlanLockButton } from "@/features/plans/plan-lock";
 import type { MovementPeriod } from "@/lib/api/purchases";
 import { useAttempt } from "@/lib/use-action-guard";
 import { exportMovementsAction } from "./actions";
@@ -23,6 +25,7 @@ export function ExportCsvButton({ query, period }: ExportCsvButtonProps) {
   const { show } = useToast();
   const attempt = useAttempt();
   const [pending, startTransition] = useTransition();
+  const lock = usePlanLock("exports");
 
   function handleClick() {
     startTransition(async () => {
@@ -43,6 +46,8 @@ export function ExportCsvButton({ query, period }: ExportCsvButtonProps) {
       show("success", t("done", { count: countRows(csv) }));
     });
   }
+
+  if (lock) return <PlanLockButton kind="exports" label={t("label")} />;
 
   return (
     <Button variant="outline" loading={pending} onClick={handleClick}>

@@ -9,7 +9,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import type { UserRole } from "@/lib/domain";
+import { can, canUseCounter, type Permission, type PermissionHolder } from "../../lib/permissions";
 
 export type NavSection = "general" | "operation" | "management";
 
@@ -19,29 +19,33 @@ export type BusinessNavItem = {
   icon: LucideIcon;
   section: NavSection;
   onBottomBar: boolean;
-  roles: UserRole[];
+  allows: (holder: PermissionHolder) => boolean;
 };
+
+function requires(permission: Permission) {
+  return (holder: PermissionHolder) => can(holder, permission);
+}
 
 export const navSections: readonly NavSection[] = ["general", "operation", "management"];
 
 export const businessNavItems: BusinessNavItem[] = [
-  { href: "/panel", key: "dashboard", icon: LayoutDashboard, section: "general", onBottomBar: true, roles: ["admin"] },
-  { href: "/clientes", key: "customers", icon: Users, section: "operation", onBottomBar: true, roles: ["admin", "manager"] },
+  { href: "/panel", key: "dashboard", icon: LayoutDashboard, section: "general", onBottomBar: true, allows: requires("business.manage") },
+  { href: "/clientes", key: "customers", icon: Users, section: "operation", onBottomBar: true, allows: requires("customers.manage") },
   {
     href: "/movimientos",
     key: "movements",
     icon: ArrowLeftRight,
     section: "operation",
     onBottomBar: true,
-    roles: ["admin", "manager"],
+    allows: requires("movements.read"),
   },
-  { href: "/caja", key: "checkout", icon: ScanLine, section: "operation", onBottomBar: true, roles: ["manager"] },
-  { href: "/niveles", key: "levels", icon: Layers, section: "management", onBottomBar: true, roles: ["admin"] },
-  { href: "/usuarios", key: "users", icon: UserCog, section: "management", onBottomBar: false, roles: ["admin"] },
-  { href: "/plan", key: "plan", icon: Gauge, section: "management", onBottomBar: false, roles: ["admin"] },
-  { href: "/configuracion", key: "settings", icon: Settings, section: "management", onBottomBar: false, roles: ["admin"] },
+  { href: "/caja", key: "checkout", icon: ScanLine, section: "operation", onBottomBar: true, allows: canUseCounter },
+  { href: "/niveles", key: "levels", icon: Layers, section: "management", onBottomBar: true, allows: requires("tiers.manage") },
+  { href: "/usuarios", key: "users", icon: UserCog, section: "management", onBottomBar: false, allows: requires("users.manage") },
+  { href: "/plan", key: "plan", icon: Gauge, section: "management", onBottomBar: false, allows: requires("business.manage") },
+  { href: "/configuracion", key: "settings", icon: Settings, section: "management", onBottomBar: false, allows: requires("business.manage") },
 ];
 
-export function navItemsFor(role: UserRole): BusinessNavItem[] {
-  return businessNavItems.filter((item) => item.roles.includes(role));
+export function navItemsFor(granted: readonly Permission[]): BusinessNavItem[] {
+  return businessNavItems.filter((item) => item.allows({ permissions: granted }));
 }

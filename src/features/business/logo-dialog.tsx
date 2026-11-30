@@ -10,7 +10,9 @@ import { Dialog } from "@/components/ui/dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cx } from "@/lib/cx";
 import { useToast } from "@/components/ui/toast-provider";
+import { usePlanLock } from "@/features/plans/plan-access";
 import { PlanAlert } from "@/features/plans/plan-alert";
+import { PlanLockNote } from "@/features/plans/plan-lock";
 import { useAttempt, useGuardedAction } from "@/lib/use-action-guard";
 import { useNotifyOnce } from "@/lib/use-notify-once";
 import { useSelectedImage } from "@/lib/use-selected-image";
@@ -40,6 +42,7 @@ export function LogoDialog({ businessName, initials, logoUrl, compact = false }:
   const [state, formAction, saving] = useActionState(guardedUpload, initialState);
   const [acknowledgedState, setAcknowledgedState] = useState(state);
   const inputRef = useRef<HTMLInputElement>(null);
+  const noImages = usePlanLock("images");
   const visible = open && !(state.status === "saved" && state !== acknowledgedState);
 
   useNotifyOnce(state, state.status === "saved", () => show("success", toasts("logoSaved")));
@@ -115,36 +118,40 @@ export function LogoDialog({ businessName, initials, logoUrl, compact = false }:
           ) : state.error ? (
             <Alert tone="danger">{t(`errors.${state.error}`)}</Alert>
           ) : null}
-          <div className="flex items-center gap-4 rounded-md border border-border p-4">
-            <BusinessLogo
-              name={businessName}
-              initials={initials}
-              logoUrl={previewUrl ?? logoUrl}
-              className="size-16"
-            />
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <input
-                ref={inputRef}
-                type="file"
-                name="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="sr-only"
-                tabIndex={-1}
-                aria-label={t("choose")}
-                onChange={(event) => {
-                  const selected = event.target.files?.[0];
-                  const tooLarge = Boolean(selected && selected.size > maxLogoBytes);
-                  setFileTooLarge(tooLarge);
-                  if (tooLarge) event.target.value = "";
-                  setFile(tooLarge ? null : (selected ?? null));
-                }}
+          {noImages ? (
+            <PlanLockNote kind="images" onNavigate={() => setOpen(false)} />
+          ) : (
+            <div className="flex items-center gap-4 rounded-md border border-border p-4">
+              <BusinessLogo
+                name={businessName}
+                initials={initials}
+                logoUrl={previewUrl ?? logoUrl}
+                className="size-16"
               />
-              <Button variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
-                {t("choose")}
-              </Button>
-              <span className="truncate text-sm text-muted">{file?.name || t("formats")}</span>
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <input
+                  ref={inputRef}
+                  type="file"
+                  name="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-label={t("choose")}
+                  onChange={(event) => {
+                    const selected = event.target.files?.[0];
+                    const tooLarge = Boolean(selected && selected.size > maxLogoBytes);
+                    setFileTooLarge(tooLarge);
+                    if (tooLarge) event.target.value = "";
+                    setFile(tooLarge ? null : (selected ?? null));
+                  }}
+                />
+                <Button variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
+                  {t("choose")}
+                </Button>
+                <span className="truncate text-sm text-muted">{file?.name || t("formats")}</span>
+              </div>
             </div>
-          </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             {logoUrl ? (
               <Button variant="ghost" loading={removing} onClick={remove}>
@@ -157,9 +164,11 @@ export function LogoDialog({ businessName, initials, logoUrl, compact = false }:
               <Button variant="secondary" onClick={() => setOpen(false)}>
                 {common("cancel")}
               </Button>
-              <Button type="submit" loading={saving}>
-                {saving ? t("saving") : t("save")}
-              </Button>
+              {noImages ? null : (
+                <Button type="submit" loading={saving}>
+                  {saving ? t("saving") : t("save")}
+                </Button>
+              )}
             </div>
           </div>
         </form>

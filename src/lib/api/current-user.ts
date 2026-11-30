@@ -1,5 +1,6 @@
 import { backendUrl } from "./backend";
-import type { SessionUser } from "@/lib/domain";
+import type { PlanState, SessionUser } from "@/lib/domain";
+import { toPermissions } from "@/lib/permissions";
 import { userRoleOf, type BackendRole } from "@/lib/roles";
 import { sessionCookieName } from "@/lib/session-cookie";
 
@@ -12,6 +13,14 @@ type BackendUser = {
   role: BackendRole;
   is_active: boolean;
   photo_url?: string | null;
+  permissions?: unknown;
+  plan?: {
+    images_enabled: boolean;
+    exports_enabled: boolean;
+    ai_enabled: boolean;
+    history_days: number | null;
+    usage?: PlanState["usage"];
+  } | null;
   business: {
     id: number;
     name: string;
@@ -33,6 +42,16 @@ function getInitials(name: string): string {
     .join("")
     .slice(0, 2)
     .toUpperCase();
+}
+
+function toPlanState(plan: BackendUser["plan"]): PlanState | null {
+  if (!plan) return null;
+
+  return {
+    features: { images: plan.images_enabled, exports: plan.exports_enabled, ai: plan.ai_enabled },
+    usage: plan.usage ?? null,
+    historyDays: plan.history_days,
+  };
 }
 
 export type SessionLookup =
@@ -73,6 +92,8 @@ export async function fetchSessionUser(accessToken: string): Promise<SessionLook
       businessPrimaryColor: user.business?.primary_color ?? null,
       businessPrimaryForeground: user.business?.primary_foreground ?? null,
       photoUrl: user.photo_url ?? null,
+      permissions: toPermissions(user.permissions),
+      plan: toPlanState(user.plan),
     },
   };
 }
