@@ -983,6 +983,7 @@
     "planChanged": "Cambiaste al plan {plan}."
   },
   "system": {
+    "notFoundCode": "404",
     "notFound": {
       "title": "No encontramos esta página",
       "description": "Puede que el enlace haya cambiado o que la página ya no exista.",
@@ -1089,7 +1090,7 @@
         "history": "Historial",
         "images": "Logo y fotos",
         "exports": "Descargar CSV",
-        "ai": "Asistente de IA"
+        "ai": "Membi, asistente de IA"
       },
       "empty": {
         "title": "No hay planes",
@@ -1141,7 +1142,7 @@
       "messages": {
         "images": "Subir fotos y logo no está en tu plan.",
         "exports": "Exportar a CSV no está en tu plan.",
-        "ai": "El asistente de IA no está en tu plan.",
+        "ai": "Membi, el asistente de IA, no está en tu plan.",
         "customers": "Llegaste al límite de clientes de tu plan.",
         "users": "Llegaste al límite de usuarios de tu plan."
       }
@@ -1244,10 +1245,10 @@
     "simulated": "Pago simulado: no se hace ningún cobro."
   },
   "assistant": {
-    "open": "Abrir el asistente",
-    "title": "Asistente Member+",
+    "open": "Abrir Membi",
+    "title": "Membi",
     "subtitle": "Datos de tu negocio",
-    "close": "Cerrar el asistente",
+    "close": "Cerrar Membi",
     "newChat": "Nueva conversación",
     "suggestions": {
       "customers": "¿Cuántos clientes activos tengo?",
@@ -1255,13 +1256,13 @@
       "movements": "Resume los movimientos recientes",
       "tiers": "¿Qué beneficios da cada nivel?"
     },
-    "inputLabel": "Pregunta para el asistente",
+    "inputLabel": "Pregunta para Membi",
     "placeholder": "Pregunta sobre tu negocio",
     "send": "Enviar",
     "stop": "Detener la respuesta",
-    "typing": "El asistente está escribiendo",
+    "typing": "Membi está escribiendo",
     "you": "Tú:",
-    "assistantName": "Asistente:",
+    "assistantName": "Membi:",
     "copy": "Copiar respuesta",
     "copied": "Respuesta copiada",
     "scrollDown": "Ir al último mensaje",
@@ -1270,8 +1271,8 @@
     "retry": "Intentar de nuevo",
     "seePlans": "Ver plan y uso",
     "failures": {
-      "planRequired": "Tu plan no incluye el asistente.",
-      "unavailable": "El asistente no está disponible ahora.",
+      "planRequired": "Tu plan no incluye a Membi.",
+      "unavailable": "Membi no está disponible ahora.",
       "offline": "Sin conexión. Revisa tu internet.",
       "stopped": "Detuviste la respuesta.",
       "sessionExpired": "Tu sesión terminó."
@@ -1279,13 +1280,13 @@
     "readOnly": "Solo lectura: no cambio nada en tu negocio.",
     "quickQuestions": "Preguntas rápidas",
     "historyNote": "La conversación se borra al recargar o cerrar sesión.",
-    "menu": "Opciones del asistente",
+    "menu": "Opciones de Membi",
     "openMenu": "Ver preguntas rápidas",
     "closeMenu": "Cerrar preguntas rápidas",
     "newChatTitle": "Empezar una conversación nueva",
     "newChatBody": "Se borra esta conversación. No se puede recuperar.",
     "newChatKeep": "Conservar",
     "newChatConfirm": "Borrar y empezar",
-    "openLocked": "Asistente bloqueado por tu plan"
+    "openLocked": "Membi bloqueado por tu plan"
   }
 }

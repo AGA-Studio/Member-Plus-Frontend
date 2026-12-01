@@ -246,6 +246,17 @@ Todo se siente fluido y premium: animaciones y transiciones **cortas, pero que s
 - **Cargando:** cada pantalla con datos tiene su `loading.tsx` con esqueletos (`Skeleton`, pulso suave) que respetan la forma del contenido; al llegar los datos, el contenido entra con `Reveal`.
 - **Reducir movimiento:** si el dispositivo lo pide, se quita el movimiento y se conservan los cambios de opacidad y color (ya está en `globals.css`).
 
+### Mascota
+
+Se llama **Membi** y es el nombre del asistente de IA: en pantalla se le llama así, no «Asistente Member+» (30 nov 2026). Personaje 3D basado en la tarjeta de Member+: azul, ojos grandes, «+» blanco, guantes y zapatos blancos. Se usa como animación WebP ya renderizada (`public/mascot/`); el modelo de Blender se guarda fuera de este repositorio.
+
+- **Dónde:** el botón del asistente de IA, el chat del asistente y las páginas 404. En otra pantalla, se decide antes con el equipo.
+- **Una sola animada a la vez.** Los mensajes anteriores y los encabezados del chat usan la pose fija.
+- **Sin fondo ni marco**, con el mismo encuadre en la pose fija y en las animaciones.
+- **No reemplaza al logo** ni se deforma, recolorea o recorta.
+- **Movimiento:** sus animaciones duran de 0.8 a 4 s y se repiten; es la excepción a la regla de 300 ms. Con "reducir movimiento" se muestra la pose fija.
+- Es decorativa (`alt=""`): el nombre accesible lo da el botón o el texto que la acompaña.
+
 ## 11. Íconos
 
 Solo **`lucide-react`**. Tamaños 16, 20 y 24 px (`size-4`, `size-5`, `size-6`), con `strokeWidth={1.75}` (más finos que el 2 por defecto). Color por Tailwind. Decorativos con `aria-hidden`; un ícono que sirve de botón lleva `aria-label` traducido.
@@ -310,4 +321,5 @@ Reglas: ícono a la izquierda del texto; botón solo con ícono lleva `aria-labe
 | Componentes | ✅ Construidos en `src/components/ui/` (botón, campo, selector, diálogo, aviso, tooltip, avatar, logo del negocio, campo de foto, entre otros) |
 | Interruptor de modo oscuro y cookie | ✅ En el menú de usuario del panel |
 | Color por negocio y validación de contraste | ✅ En `src/lib/tenant-theme.ts` |
+| Mascota animada | ✅ En el asistente de IA y las páginas 404 (`src/features/mascot/`) |
 | Imagen Open Graph | Sin implementar |

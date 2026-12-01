@@ -1,26 +1,29 @@
 "use client";
 
-import { ArrowDown, ArrowRight, CircleAlert, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowRight, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
+import { MascotPlayer } from "@/features/mascot/mascot-player";
 import type { AssistantFailure } from "@/lib/assistant";
 import { cx } from "@/lib/cx";
+import { AssistantAvatar } from "./assistant-avatar";
 import { AssistantMessage, ScrollReveal } from "./assistant-message";
-import { AssistantOrb } from "./assistant-orb";
 import type { AssistantChat } from "./use-assistant-chat";
 
 const bottomThreshold = 80;
 const typingDots = ["animate-typing-first", "animate-typing-second", "animate-typing-third"] as const;
 
-function Typing() {
+function Typing({ open }: { open: boolean }) {
   const t = useTranslations("assistant");
 
   return (
     <ScrollReveal origin="left">
       <div role="status" className="flex items-center gap-3">
-        <AssistantOrb size="sm" />
+        <span aria-hidden className="flex w-16 shrink-0 justify-center">
+          <MascotPlayer clip="think" paused={!open} className="w-16" />
+        </span>
         <span className="flex h-11 items-center gap-1.5 rounded-xl rounded-tl-xs border border-border bg-surface px-4 shadow-sm">
           {typingDots.map((animation) => (
             <span key={animation} aria-hidden className={cx("size-2 rounded-full bg-muted", animation)} />
@@ -36,16 +39,21 @@ type FailureProps = {
   failure: AssistantFailure;
   onRetry: () => void;
   onNavigate: () => void;
+  open: boolean;
 };
 
-function Failure({ failure, onRetry, onNavigate }: FailureProps) {
+function Failure({ failure, onRetry, onNavigate, open }: FailureProps) {
   const t = useTranslations("assistant");
 
   return (
     <ScrollReveal origin="left">
       <div role="alert" className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-warning-soft text-warning-text">
-          <CircleAlert aria-hidden strokeWidth={1.75} className="size-5" />
+        <span aria-hidden className="flex w-16 shrink-0 justify-center">
+          {failure === "stopped" ? (
+            <AssistantAvatar className="w-16" />
+          ) : (
+            <MascotPlayer clip="search" paused={!open} className="w-16" />
+          )}
         </span>
         <div className="flex flex-col items-start gap-3">
           <p className="text-base text-foreground">{t(`failures.${failure}`)}</p>
@@ -66,13 +74,14 @@ function Failure({ failure, onRetry, onNavigate }: FailureProps) {
   );
 }
 
-function Welcome() {
+function Welcome({ open }: { open: boolean }) {
   const t = useTranslations("assistant");
+  const [clip, setClip] = useState<"wave" | "idle">("wave");
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
       <span className={welcomeEntrance}>
-        <AssistantOrb size="lg" />
+        <MascotPlayer clip={clip} paused={!open} onCycle={() => setClip("idle")} className="w-48" />
       </span>
       <h3 className={cx("text-title tracking-display text-foreground sm:text-display", welcomeEntrance, "delay-60")}>
         {t("title")}
@@ -128,6 +137,7 @@ export function AssistantThread({ chat, open, onNavigate }: AssistantThreadProps
   }
 
   const lastRole = messages.at(-1)?.role;
+  const animatedReplyId = lastRole === "assistant" && messages.at(-1)?.fresh ? messages.at(-1)?.id : null;
 
   useEffect(() => {
     if (lastRole === "user") followRef.current = true;
@@ -178,16 +188,24 @@ export function AssistantThread({ chat, open, onNavigate }: AssistantThreadProps
       >
         <div ref={contentRef} className="mx-auto flex min-h-full w-full max-w-cashier flex-col px-4 py-6">
           {empty ? (
-            <Welcome />
+            <Welcome open={open} />
           ) : (
             <div className="flex flex-col gap-6">
               <ol aria-live="polite" className="flex flex-col gap-6">
                 {messages.map((message) => (
-                  <AssistantMessage key={message.id} message={message} onShown={chat.markShown} />
+                  <AssistantMessage
+                    key={message.id}
+                    message={message}
+                    onShown={chat.markShown}
+                    open={open}
+                    animate={message.id === animatedReplyId}
+                  />
                 ))}
               </ol>
-              {pending ? <Typing /> : null}
-              {failure ? <Failure failure={failure} onRetry={chat.retry} onNavigate={onNavigate} /> : null}
+              {pending ? <Typing open={open} /> : null}
+              {failure ? (
+                <Failure failure={failure} onRetry={chat.retry} onNavigate={onNavigate} open={open} />
+              ) : null}
             </div>
           )}
         </div>

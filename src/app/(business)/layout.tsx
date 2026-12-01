@@ -44,7 +44,7 @@ export default async function BusinessLayout({ children }: LayoutProps<"/">) {
             />
           </Reveal>
           <ScrollArea>
-            <div className={cx("flex flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8", assisted && "pb-24 lg:pb-24")}>
+            <div className={cx("flex flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8", assisted && "pb-24 lg:pb-32")}>
               {children}
             </div>
           </ScrollArea>

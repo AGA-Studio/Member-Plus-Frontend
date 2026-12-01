@@ -235,8 +235,8 @@
 
 @layer components {
   .assistant-dialog {
-    --assistant-origin-x: calc(100% - 2.75rem);
-    --assistant-origin-y: calc(100% - 7.25rem);
+    --assistant-origin-x: calc(100% - 3rem);
+    --assistant-origin-y: calc(100% - 7rem);
     transition: display 240ms allow-discrete, overlay 240ms allow-discrete;
   }
 
@@ -245,17 +245,17 @@
   }
 
   .group\/shell:has([data-sticky-bar]) .assistant-dialog {
-    --assistant-origin-y: calc(100% - 12.25rem);
+    --assistant-origin-y: calc(100% - 12rem);
   }
 
   @media (width >= 64rem) {
     .assistant-dialog {
-      --assistant-origin-x: calc(100% - 3.25rem);
-      --assistant-origin-y: calc(100% - 3.25rem);
+      --assistant-origin-x: calc(100% - 4.5rem);
+      --assistant-origin-y: calc(100% - 3.75rem);
     }
 
     .group\/shell:has([data-sticky-bar]) .assistant-dialog {
-      --assistant-origin-y: calc(100% - 8.25rem);
+      --assistant-origin-y: calc(100% - 8.75rem);
     }
   }
 

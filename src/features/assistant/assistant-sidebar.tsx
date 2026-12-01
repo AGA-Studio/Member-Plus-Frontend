@@ -4,8 +4,8 @@ import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { cx } from "@/lib/cx";
+import { AssistantAvatar } from "./assistant-avatar";
 import { AssistantMenu, type AssistantMenuProps } from "./assistant-menu";
-import { AssistantOrb } from "./assistant-orb";
 
 function Glows() {
   return (
@@ -26,7 +26,7 @@ export function AssistantRail(props: AssistantMenuProps) {
     <aside className="relative isolate hidden w-80 shrink-0 flex-col gap-6 overflow-clip bg-brand-950 p-5 text-white lg:flex">
       <Glows />
       <div aria-hidden className="flex h-11 shrink-0 items-center gap-3">
-        <AssistantOrb />
+        <AssistantAvatar className="w-14 shrink-0" />
         <p className="truncate font-display text-subheading font-bold">{t("title")}</p>
       </div>
       <AssistantMenu {...props} />
@@ -66,7 +66,7 @@ export function AssistantDrawer({ open, onClose, ...menu }: AssistantDrawerProps
       >
         <Glows />
         <div className="flex shrink-0 items-center gap-3">
-          <AssistantOrb />
+          <AssistantAvatar className="w-14 shrink-0" />
           <p className="min-w-0 flex-1 truncate font-display text-base font-bold">{t("title")}</p>
           <button
             ref={closeRef}
