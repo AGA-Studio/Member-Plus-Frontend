@@ -1,0 +1,38 @@
+# Dependabot: actualizaciones semanales de dependencias. Mismo criterio que el
+# backend (Member-Web) y la misma guía: docs/CI.md, sección 6.
+#
+# Node y la imagen base (node:22-alpine) no van aquí: subir de versión toca
+# .nvmrc, el CI y el Dockerfile a la vez, y se hace a mano.
+#
+# Cada PR de Dependabot pasa por el mismo CI que cualquier otro y se mergea a
+# mano: mergear a `main` despliega, así que ninguno entra solo.
+version: 2
+updates:
+  # Paquetes de Node: package.json + package-lock.json.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Tijuana
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+    groups:
+      # Menores y parches en un solo PR por semana; un salto mayor llega aparte
+      # porque Next, React y Tailwind cambian API entre versiones mayores.
+      npm-menores:
+        update-types: [minor, patch]
+
+  # Actions de los workflows (ci.yml, image.yml, preview.yml, review.yml).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Tijuana
+    commit-message:
+      prefix: chore
+    groups:
+      actions:
+        patterns: ["*"]
