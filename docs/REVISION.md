@@ -4,7 +4,8 @@ Lo que un cambio no puede romper, en una página.
 
 Este archivo lo lee `scripts/review_pr.py`, que comenta los PRs automáticamente. **No es la fuente de verdad**: manda el wiki (`wiki.neyzt.org`, colección `9no`) y, para diseño, `BRAND.md`. Si aquí dice una cosa y ellos otra, ganan ellos y esto se corrige.
 
-> Última sincronización: **29 de noviembre de 2026**.
+> Última sincronización: **30 de noviembre de 2026**.
+> El 30 nov 2026, solo en este punto: la mascota entró como excepción de movimiento.
 > El 29 nov 2026, solo en este punto: el chat del agente de IA salió de «fuera del alcance» porque ya está en `main`; encenderlo en producción sigue por decidir.
 > El 26 nov 2026: se registraron los cuatro roles y el regreso del despliegue a la app única, las pantallas 2, 5 y 14 pasaron a construidas y el pago simulado y el cambio de plan por el administrador quedaron aprobados por el equipo (falta registrarlo en el wiki).
 > El 24 nov 2026: las pantallas 4, 11 y 13 ya construidas salieron de «fuera del alcance», el alta de negocio pasó a decisión cerrada y el despliegue dejó de usar webhook.
@@ -47,8 +48,9 @@ Excepciones deliberadas que siguen en el código; no se «arreglan» sin cambiar
 |-----|-------|-------------------|
 | Animación de entrada y salida al iniciar sesión (~2 s al entrar, ~1.4 s al salir) | `src/features/auth/entry-transition.tsx` | Animación de marca de una sola vez, no una transición de interfaz; el resto de la app cumple < 300 ms |
 | Sidebar tipo píldora que anima el ancho al expandirse (300 ms) | `src/features/business/sidebar.tsx` | No hay otra forma de expandir el panel; el resto de las transiciones usa solo transform y opacity |
+| Animaciones de la mascota (de 0.8 a 4 s, en bucle) en el botón del asistente, su chat y las páginas 404 | `src/features/mascot/`, `public/mascot/` | Personaje animado pedido el 30 nov 2026 (falta registrarlo en el wiki); ver «Mascota» en `BRAND.md`. Con movimiento reducido se muestra una pose fija |
 
-La foto del cliente ya no es una violación: la decisión del 16 nov 2026 la permite solo para mostrarse y se borra al cancelar la membresía. Fuera de estas dos excepciones, ninguna al 17 de noviembre de 2026.
+La foto del cliente ya no es una violación: la decisión del 16 nov 2026 la permite solo para mostrarse y se borra al cancelar la membresía. Fuera de estas tres excepciones, ninguna al 30 de noviembre de 2026.
 
 ## 2. Decisiones abiertas
 
