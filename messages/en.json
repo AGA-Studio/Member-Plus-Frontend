@@ -983,6 +983,7 @@
     "planChanged": "You switched to the {plan} plan."
   },
   "system": {
+    "notFoundCode": "404",
     "notFound": {
       "title": "We couldn't find this page",
       "description": "The link may have changed or the page may no longer exist.",
@@ -1089,7 +1090,7 @@
         "history": "History",
         "images": "Logo and photos",
         "exports": "CSV download",
-        "ai": "AI assistant"
+        "ai": "Membi, AI assistant"
       },
       "empty": {
         "title": "No plans",
@@ -1141,7 +1142,7 @@
       "messages": {
         "images": "Uploading photos and logo is not in your plan.",
         "exports": "CSV export is not in your plan.",
-        "ai": "The AI assistant is not in your plan.",
+        "ai": "Membi, the AI assistant, is not in your plan.",
         "customers": "You reached your plan's customer limit.",
         "users": "You reached your plan's user limit."
       }
@@ -1244,10 +1245,10 @@
     "simulated": "Simulated payment: nothing is charged."
   },
   "assistant": {
-    "open": "Open the assistant",
-    "title": "Member+ Assistant",
+    "open": "Open Membi",
+    "title": "Membi",
     "subtitle": "Your business data",
-    "close": "Close the assistant",
+    "close": "Close Membi",
     "newChat": "New conversation",
     "suggestions": {
       "customers": "How many active customers do I have?",
@@ -1255,13 +1256,13 @@
       "movements": "Summarize the recent transactions",
       "tiers": "What benefits does each level give?"
     },
-    "inputLabel": "Question for the assistant",
+    "inputLabel": "Question for Membi",
     "placeholder": "Ask about your business",
     "send": "Send",
     "stop": "Stop the answer",
-    "typing": "The assistant is typing",
+    "typing": "Membi is typing",
     "you": "You:",
-    "assistantName": "Assistant:",
+    "assistantName": "Membi:",
     "copy": "Copy answer",
     "copied": "Answer copied",
     "scrollDown": "Go to the latest message",
@@ -1270,8 +1271,8 @@
     "retry": "Try again",
     "seePlans": "View plan and usage",
     "failures": {
-      "planRequired": "Your plan does not include the assistant.",
-      "unavailable": "The assistant is not available right now.",
+      "planRequired": "Your plan does not include Membi.",
+      "unavailable": "Membi is not available right now.",
       "offline": "No connection. Check your internet.",
       "stopped": "You stopped the answer.",
       "sessionExpired": "Your session ended."
@@ -1279,13 +1280,13 @@
     "readOnly": "Read only: I change nothing in your business.",
     "quickQuestions": "Quick questions",
     "historyNote": "The conversation is deleted when you reload or sign out.",
-    "menu": "Assistant options",
+    "menu": "Membi options",
     "openMenu": "View quick questions",
     "closeMenu": "Close quick questions",
     "newChatTitle": "Start a new conversation",
     "newChatBody": "This conversation is deleted. It cannot be recovered.",
     "newChatKeep": "Keep it",
     "newChatConfirm": "Delete and start",
-    "openLocked": "Assistant locked by your plan"
+    "openLocked": "Membi locked by your plan"
   }
 }

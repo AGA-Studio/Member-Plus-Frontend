@@ -1,12 +1,12 @@
 "use client";
 
 import { PanelLeft, SquarePen, X } from "lucide-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { AssistantComposer } from "./assistant-composer";
-import { AssistantMark } from "./assistant-mark";
 import { AssistantDrawer, AssistantRail } from "./assistant-sidebar";
 import { AssistantThread } from "./assistant-thread";
 import type { AssistantChat } from "./use-assistant-chat";
@@ -148,7 +148,14 @@ export function AssistantPanel({ open, chat, onClose }: AssistantPanelProps) {
         </div>
         <AssistantDrawer {...menu} open={menuOpen} onClose={closeMenu} />
         <span aria-hidden className="assistant-veil pointer-events-none absolute inset-0 z-20 bg-brand-950 text-white dark:bg-brand-900">
-          <AssistantMark className="assistant-veil-mark absolute size-6" />
+          <Image
+            unoptimized
+            src="/mascot/still.webp"
+            alt=""
+            width={276}
+            height={216}
+            className="assistant-veil-mark absolute h-auto w-20 lg:w-28"
+          />
         </span>
       </div>
       <Dialog open={confirming} onClose={() => setConfirming(false)} title={t("newChatTitle")}>
