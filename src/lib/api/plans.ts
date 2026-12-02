@@ -1,6 +1,5 @@
 import { cache } from "react";
 import type { Plan, PlanSummary } from "@/lib/domain";
-import { canSignUpFor } from "@/lib/registration";
 import { backendCall, backendGet, backendUrl } from "./backend";
 
 type BackendPlan = {
@@ -66,7 +65,7 @@ export async function fetchSignUpPlans(): Promise<Plan[]> {
 
     const plans = (await response.json()) as BackendPlan[];
 
-    return plans.map(toPlan).filter(canSignUpFor);
+    return plans.map(toPlan);
   } catch {
     return [];
   }
