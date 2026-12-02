@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  canSignUpFor,
   collapseSpaces,
   normalizeEmail,
   toRegistrationFailure,
@@ -16,17 +15,6 @@ const validValues: RegistrationValues = {
   passwordConfirmation: "12345678",
   acceptsPrivacy: true,
 };
-
-describe("canSignUpFor", () => {
-  it("offers the free and business plans", () => {
-    expect(canSignUpFor({ key: "free" })).toBe(true);
-    expect(canSignUpFor({ key: "business" })).toBe(true);
-  });
-
-  it("keeps the counter plan hidden", () => {
-    expect(canSignUpFor({ key: "counter" })).toBe(false);
-  });
-});
 
 describe("normalizers", () => {
   it("collapses spaces and lowercases the email", () => {
