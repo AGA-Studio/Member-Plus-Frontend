@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useState, useTransition } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -18,6 +19,7 @@ import {
   uploadProfilePhotoAction,
   type ProfilePhotoState,
 } from "./profile-actions";
+import { PasswordDialog } from "./password-dialog";
 
 type ProfilePhotoDialogProps = {
   open: boolean;
@@ -33,6 +35,7 @@ export function ProfilePhotoDialog({ open, onClose, fullName, photoUrl }: Profil
   const common = useTranslations("common");
   const toasts = useTranslations("toasts");
   const { show } = useToast();
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [wasOpen, setWasOpen] = useState(open);
   const [removing, startRemoving] = useTransition();
@@ -66,42 +69,56 @@ export function ProfilePhotoDialog({ open, onClose, fullName, photoUrl }: Profil
   }
 
   return (
-    <Dialog open={visible} onClose={onClose} title={t("title")}>
-      <form action={formAction} noValidate className="flex flex-col gap-5">
-        <p className="text-base text-muted">{t("description")}</p>
-        {state.error ? <Alert tone="danger">{t(`errors.${state.error}`)}</Alert> : null}
-        {noImages ? (
-          <PlanLockNote kind="images" onNavigate={onClose} />
-        ) : (
-          <PhotoField
-            key={formKey}
-            name="photo"
-            label={t("photo")}
-            currentUrl={photoUrl}
-            fallback={<span aria-hidden className="text-base font-medium">{getInitials(fullName)}</span>}
-          />
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {photoUrl ? (
-            <Button variant="ghost" loading={removing} onClick={remove}>
-              {removing ? t("removing") : t("remove")}
-            </Button>
+    <>
+      <Dialog open={visible} onClose={onClose} title={t("title")}>
+        <form action={formAction} noValidate className="flex flex-col gap-5">
+          <p className="text-base text-muted">{t("description")}</p>
+          <Button
+            variant="ghost"
+            className="self-start"
+            onClick={() => {
+              onClose();
+              setPasswordOpen(true);
+            }}
+          >
+            <KeyRound aria-hidden strokeWidth={1.75} className="size-5 text-muted" />
+            {t("changePassword")}
+          </Button>
+          {state.error ? <Alert tone="danger">{t(`errors.${state.error}`)}</Alert> : null}
+          {noImages ? (
+            <PlanLockNote kind="images" onNavigate={onClose} />
           ) : (
-            <span />
+            <PhotoField
+              key={formKey}
+              name="photo"
+              label={t("photo")}
+              currentUrl={photoUrl}
+              fallback={<span aria-hidden className="text-base font-medium">{getInitials(fullName)}</span>}
+            />
           )}
-          <div className="flex gap-3">
-            <Button variant="secondary" onClick={onClose}>
-              {common("cancel")}
-            </Button>
-            {noImages ? null : (
-              <Button type="submit" loading={saving}>
-                {saving ? t("saving") : t("save")}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {photoUrl ? (
+              <Button variant="ghost" loading={removing} onClick={remove}>
+                {removing ? t("removing") : t("remove")}
               </Button>
+            ) : (
+              <span />
             )}
+            <div className="flex gap-3">
+              <Button variant="secondary" onClick={onClose}>
+                {common("cancel")}
+              </Button>
+              {noImages ? null : (
+                <Button type="submit" loading={saving}>
+                  {saving ? t("saving") : t("save")}
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      </form>
-    </Dialog>
+        </form>
+      </Dialog>
+      <PasswordDialog open={passwordOpen} onClose={() => setPasswordOpen(false)} />
+    </>
   );
 }
 
