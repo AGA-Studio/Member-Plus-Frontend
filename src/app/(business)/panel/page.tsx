@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Banknote, ChevronRight, ShoppingBag, Tag, Users } from "lucide-react";
+import { Banknote, ChevronRight, Lock, ShoppingBag, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -52,8 +52,13 @@ export default async function DashboardPage() {
   await connection();
   const user = await requirePermission("business.manage");
   const t = await getTranslations("business.dashboard");
+  const locks = await getTranslations("plans.locks");
   const format = await getFormatter();
   const now = new Date();
+  // The API clamps movements and summaries to the plan's `history_days`, so
+  // the days past it arrive empty and the chart marks them instead of drawing
+  // a run of zeroes that reads as "no sales".
+  const planDays = user.plan?.historyDays ?? null;
 
   const [counts, recentMovements, history, memberPool, levels, expiringPool] = await Promise.all([
     countMembers(),
@@ -217,7 +222,20 @@ export default async function DashboardPage() {
               series={series.map((point) => ({ key: point.key, revenueCents: point.revenueCents, count: point.count }))}
               ranges={[7, 30, 90]}
               initialRange={30}
+              planDays={planDays}
             />
+            {planDays !== null && planDays < chartDays ? (
+              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                <Lock aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
+                {t("chart.planNote", { days: planDays })}
+                <Link
+                  href="/plan"
+                  className="font-semibold text-primary-text underline-offset-4 transition-transform duration-150 ease-out hover:underline active:scale-97"
+                >
+                  {locks("viewPlans")}
+                </Link>
+              </p>
+            ) : null}
           </DashCard>
         </InView>
 

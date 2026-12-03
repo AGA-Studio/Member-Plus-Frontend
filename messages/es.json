@@ -381,7 +381,11 @@
         "rangeGroup": "Periodo de la gráfica",
         "chart": "Gráfica de ventas por día",
         "empty": "Aún no hay ventas en este periodo.",
-        "partial": "Se muestran las últimas {count} compras."
+        "partial": "Se muestran las últimas {count} compras.",
+        "totalLimited": "Cobrado en los últimos {days, number} días (tu plan)",
+        "lockedBand": "Plan de {days, number} días",
+        "lockedTooltip": "Fuera de tu plan",
+        "planNote": "Tu plan guarda {days, number} días de historial."
       },
       "levels": {
         "title": "Clientes por nivel",
