@@ -1,10 +1,10 @@
 "use client";
 
+import { Eraser } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useActionState, useEffect, useId, useState } from "react";
 import { Alert } from "@/components/ui/alert";
-import Link from "next/link";
-import { Button, buttonStyles } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast-provider";
 import { cx } from "@/lib/cx";
@@ -19,6 +19,7 @@ import {
 import { calculatePurchase } from "@/lib/pricing";
 import { useGuardedAction } from "@/lib/use-action-guard";
 import { registerPurchaseAction, type PurchaseState } from "./actions";
+import { useCashierClear } from "./cashier-clear";
 
 type PurchaseFormProps = {
   member: (Pick<Member, "id" | "cashbackBalanceCents" | "status"> & {
@@ -46,6 +47,7 @@ export function PurchaseForm({ member }: PurchaseFormProps) {
   const [amount, setAmount] = useState("");
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [useCashback, setUseCashback] = useState(false);
+  const { clearing, clear } = useCashierClear();
   const switchLabelId = useId();
   const switchHintId = useId();
   const submitHintId = useId();
@@ -92,12 +94,13 @@ export function PurchaseForm({ member }: PurchaseFormProps) {
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <input type="hidden" name="useCashback" value={useCashback && canUseCashback ? "on" : ""} />
 
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-heading text-foreground">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-subheading text-foreground sm:text-heading">{t("title")}</h1>
         {hasMember ? (
-          <Link href="/caja" className={buttonStyles({ variant: "ghost", size: "sm" })}>
-            {t("cancel")}
-          </Link>
+          <Button type="button" variant="outline" size="md" onClick={clear} disabled={pending || clearing}>
+            <Eraser aria-hidden strokeWidth={1.75} className="size-4" />
+            {t("clear")}
+          </Button>
         ) : null}
       </div>
 
