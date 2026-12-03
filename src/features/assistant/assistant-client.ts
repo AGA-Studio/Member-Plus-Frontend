@@ -26,7 +26,10 @@ export async function sendToAssistant(
     }
     const code = typeof payload?.code === "string" ? payload.code : null;
 
-    return { ok: false, failure: toAssistantFailure(response.status, code) };
+    return {
+      ok: false,
+      failure: toAssistantFailure(response.status, code, response.headers.get("Retry-After")),
+    };
   } catch {
     return { ok: false, failure: navigator.onLine === false ? "offline" : "unavailable" };
   }

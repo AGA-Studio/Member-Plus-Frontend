@@ -7,7 +7,15 @@ export type AssistantMessage = {
   fresh: boolean;
 };
 
-export type AssistantFailure = "planRequired" | "unavailable" | "sessionExpired" | "stopped" | "offline";
+type AssistantFailureKind = "planRequired" | "unavailable" | "sessionExpired" | "stopped" | "offline";
+
+export type AssistantWait =
+  | { unit: "lessThanMinute" }
+  | { unit: "minute" | "hour"; count: number };
+
+export type AssistantFailure =
+  | AssistantFailureKind
+  | { kind: "rateLimited"; retryAfterSeconds: number | null };
 
 export const messageMaxLength = 2000;
 
@@ -22,9 +30,29 @@ export function buildHistory(messages: readonly AssistantMessage[]): HistoryEntr
     .slice(-historyMaxMessages);
 }
 
-export function toAssistantFailure(status: number, code: string | null): AssistantFailure {
+export function roundAssistantWait(seconds?: number | null): AssistantWait | null {
+  if (seconds === undefined || seconds === null || !Number.isSafeInteger(seconds) || seconds < 0) return null;
+  if (seconds < 60) return { unit: "lessThanMinute" };
+  if (seconds < 3600) return { unit: "minute", count: Math.ceil(seconds / 60) };
+
+  return { unit: "hour", count: Math.ceil(seconds / 3600) };
+}
+
+export function toAssistantFailure(
+  status: number,
+  code: string | null,
+  retryAfter?: string | null,
+): AssistantFailure {
   if (status === 401) return "sessionExpired";
   if (code === "plan_required") return "planRequired";
+  if (status === 429 && code === "rate_limited") {
+    const retryAfterSeconds = retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) : null;
+
+    return {
+      kind: "rateLimited",
+      retryAfterSeconds: Number.isSafeInteger(retryAfterSeconds) ? retryAfterSeconds : null,
+    };
+  }
 
   return "unavailable";
 }
