@@ -35,6 +35,7 @@ export function PlanOverview({ summary, audience, fallbackPlan, changeControl }:
       label: plan.historyDays === null ? t("features.historyFull") : t("features.history", { days: plan.historyDays }),
     },
     { key: "images", included: plan.imagesEnabled, label: t("features.images") },
+    { key: "branding", included: plan.brandingEnabled, label: t("features.branding") },
     { key: "exports", included: plan.exportsEnabled, label: t("features.exports") },
   ];
 

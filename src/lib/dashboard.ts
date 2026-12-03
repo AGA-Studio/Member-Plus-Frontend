@@ -1,13 +1,3 @@
-export type PurchasePoint = {
-  createdAt: string;
-  totalCents: number;
-  amountCents: number;
-  discountCents: number;
-  cashbackAppliedCents: number;
-  memberCode: string;
-  memberName: string;
-};
-
 export type DailyPoint = {
   key: string;
   date: Date;
@@ -45,11 +35,10 @@ export function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
-export function buildDailySeries(
-  purchases: Array<Pick<PurchasePoint, "createdAt" | "totalCents">>,
+export function emptySeries(
   days: number,
   now: Date,
-): DailyPoint[] {
+): { series: DailyPoint[]; byKey: Map<string, DailyPoint> } {
   const last = startOfDay(now);
   const series: DailyPoint[] = [];
   const byKey = new Map<string, DailyPoint>();
@@ -61,6 +50,16 @@ export function buildDailySeries(
     byKey.set(point.key, point);
   }
 
+  return { series, byKey };
+}
+
+export function buildDailySeries(
+  purchases: Array<{ createdAt: string; totalCents: number }>,
+  days: number,
+  now: Date,
+): DailyPoint[] {
+  const { series, byKey } = emptySeries(days, now);
+
   for (const purchase of purchases) {
     const point = byKey.get(dateKey(new Date(purchase.createdAt)));
     if (!point) continue;
@@ -71,11 +70,53 @@ export function buildDailySeries(
   return series;
 }
 
+export type DailyTotal = {
+  /** `YYYY-MM-DD` in UTC, as the movement summary returns it. */
+  date: string;
+  collectedCents: number;
+  count: number;
+};
+
+/**
+ * The same series as `buildDailySeries`, from the summary's daily totals.
+ *
+ * The dashboard used to draw 90 days out of one page of 500 rows; with a few
+ * thousand purchases that page covered less than a day, so every earlier day
+ * looked empty.
+ */
+export function seriesFromDaily(daily: DailyTotal[], days: number, now: Date): DailyPoint[] {
+  const { series, byKey } = emptySeries(days, now);
+
+  for (const day of daily) {
+    const point = byKey.get(day.date.slice(0, 10));
+    if (!point) continue;
+    point.revenueCents += day.collectedCents;
+    point.count += day.count;
+  }
+
+  return series;
+}
+
 export function sumSeries(series: DailyPoint[]): { revenueCents: number; count: number } {
   return series.reduce(
     (total, point) => ({ revenueCents: total.revenueCents + point.revenueCents, count: total.count + point.count }),
     { revenueCents: 0, count: 0 },
   );
+}
+
+/**
+ * How many leading days of a series fall outside the plan's history.
+ *
+ * The API clamps the movement list, the export and the summaries to
+ * `history_days` (`plan_service.history_since()`), so those days arrive empty
+ * and would read as "no sales". The window is a rolling one (N×24 h), which
+ * makes the day on the boundary a partial day: it counts as locked so the
+ * chart never draws a half day as if it were complete.
+ */
+export function lockedDays(count: number, planDays: number | null | undefined): number {
+  if (planDays === null || planDays === undefined) return 0;
+
+  return Math.min(Math.max(count - planDays, 0), count);
 }
 
 export function percentChange(current: number, previous: number): number | null {
@@ -97,42 +138,26 @@ export function carryForward(values: number[], hasValue: boolean[]): number[] {
   });
 }
 
-export function weekdayTotals(purchases: Array<Pick<PurchasePoint, "createdAt" | "totalCents">>): WeekdayPoint[] {
-  const totals: WeekdayPoint[] = Array.from({ length: 7 }, (_, index) => ({
-    weekday: (index + 1) % 7,
-    revenueCents: 0,
-    count: 0,
-  }));
+export function weekdayTotalsFromSeries(series: DailyPoint[]): WeekdayPoint[] {
+  const totals = emptyWeekdays();
 
-  for (const purchase of purchases) {
-    const weekday = new Date(purchase.createdAt).getDay();
-    const slot = totals.find((total) => total.weekday === weekday);
+  for (const point of series) {
+    if (point.count === 0 && point.revenueCents === 0) continue;
+    const slot = totals.find((total) => total.weekday === point.date.getDay());
     if (!slot) continue;
-    slot.revenueCents += purchase.totalCents;
-    slot.count += 1;
+    slot.revenueCents += point.revenueCents;
+    slot.count += point.count;
   }
 
   return totals;
 }
 
-export function topSpenders(purchases: PurchasePoint[], limit: number): Spender[] {
-  const byMember = new Map<string, Spender>();
-
-  for (const purchase of purchases) {
-    const current = byMember.get(purchase.memberCode) ?? {
-      memberCode: purchase.memberCode,
-      memberName: purchase.memberName,
-      totalCents: 0,
-      count: 0,
-    };
-    current.totalCents += purchase.totalCents;
-    current.count += 1;
-    byMember.set(purchase.memberCode, current);
-  }
-
-  return [...byMember.values()]
-    .sort((first, second) => second.totalCents - first.totalCents || first.memberName.localeCompare(second.memberName))
-    .slice(0, limit);
+export function emptyWeekdays(): WeekdayPoint[] {
+  return Array.from({ length: 7 }, (_, index) => ({
+    weekday: (index + 1) % 7,
+    revenueCents: 0,
+    count: 0,
+  }));
 }
 
 export function countIssuedBetween(issuedAt: string[], from: Date, to: Date): number {

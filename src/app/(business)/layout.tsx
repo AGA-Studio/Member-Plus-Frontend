@@ -10,6 +10,7 @@ import { PlanAccessProvider } from "@/features/plans/plan-access";
 import { getPlanAccess } from "@/lib/api/plan-access";
 import { cx } from "@/lib/cx";
 import { can } from "@/lib/permissions";
+import { brandingAllowed } from "@/lib/plan";
 import { requirePermission } from "@/lib/session";
 import { tenantThemeClassName } from "@/lib/tenant-theme";
 import { parseTheme, themeCookieName } from "@/lib/theme";
@@ -23,7 +24,10 @@ export default async function BusinessLayout({ children }: LayoutProps<"/">) {
   return (
     <PlanAccessProvider access={planAccess} canManagePlan={can(user, "business.manage")}>
       <div className={`${tenantThemeClassName} group/shell flex h-dvh overflow-hidden bg-background`}>
-        <TenantTheme color={user.businessPrimaryColor} foreground={user.businessPrimaryForeground} />
+        <TenantTheme
+          color={brandingAllowed(user.plan) ? user.businessPrimaryColor : null}
+          foreground={brandingAllowed(user.plan) ? user.businessPrimaryForeground : null}
+        />
         <Reveal variant="entrance" className="hidden shrink-0 origin-top-left lg:flex">
           <Sidebar
             permissions={user.permissions}
