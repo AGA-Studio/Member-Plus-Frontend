@@ -268,7 +268,7 @@
         "emptyDescription": "Escanea una tarjeta para ver sus datos."
       },
       "currencySymbol": "$",
-      "cancel": "Cancelar",
+      "clear": "Limpiar",
       "selectMember": "Escanea una tarjeta para registrar la compra.",
       "notFoundNotice": "No encontramos esa tarjeta. Escanéala de nuevo.",
       "cashbackNoMember": "Disponible al escanear una tarjeta."

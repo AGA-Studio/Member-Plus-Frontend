@@ -268,7 +268,7 @@
         "emptyDescription": "Scan a card to see their details."
       },
       "currencySymbol": "$",
-      "cancel": "Cancel",
+      "clear": "Clear",
       "selectMember": "Scan a card to register the purchase.",
       "notFoundNotice": "We couldn't find that card. Scan it again.",
       "cashbackNoMember": "Available once you scan a card."
