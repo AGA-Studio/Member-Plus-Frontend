@@ -795,6 +795,14 @@
       "edit": "Edit",
       "editDialog": {
         "title": "Edit {tier} level",
+        "name": "Level name",
+        "finish": "Card finish",
+        "finishes": {
+          "bronze": "Bronze",
+          "silver": "Silver",
+          "gold": "Gold",
+          "onyx": "Onyx"
+        },
         "price": "Level price (MXN)",
         "discount": "Discount on each purchase (%)",
         "pointsPerTen": "Points per $10",
@@ -802,6 +810,10 @@
         "submit": "Save changes",
         "saving": "Saving…",
         "errors": {
+          "nameRequired": "Enter the level name.",
+          "nameTooLong": "The name can have up to 60 characters.",
+          "finishInvalid": "Choose a valid finish.",
+          "invalid": "Check the level details and try again.",
           "priceInvalid": "Enter a price of 0 or more.",
           "discountInvalid": "Enter a value between 0 and 100.",
           "pointsPerTenInvalid": "Enter a number of points, 0 or more.",

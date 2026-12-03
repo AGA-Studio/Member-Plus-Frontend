@@ -5,9 +5,11 @@ import { useActionState, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast-provider";
 import type { Level } from "@/lib/domain";
+import { levelFinishes } from "@/lib/level-fields";
 import { useGuardedAction } from "@/lib/use-action-guard";
 import { useNotifyOnce } from "@/lib/use-notify-once";
 import { updateLevelAction, type EditLevelState } from "./actions";
@@ -27,6 +29,8 @@ export function EditLevelDialog({ level, tierLabel }: EditLevelDialogProps) {
   const initialState: EditLevelState = {
     status: "idle",
     values: {
+      name: level.name,
+      finish: level.tier,
       price: String(level.priceCents / 100),
       discount: String(level.benefits.discountPercent),
       pointsPerTen: String(level.benefits.pointsPerTenPesos),
@@ -40,6 +44,10 @@ export function EditLevelDialog({ level, tierLabel }: EditLevelDialogProps) {
 
   const [acknowledgedState, setAcknowledgedState] = useState(state);
   const visible = open && !(state.status === "saved" && state !== acknowledgedState);
+  const finishOptions = levelFinishes.map((finish) => ({
+    value: finish,
+    label: t(`editDialog.finishes.${finish}`),
+  }));
 
   function openDialog() {
     setAcknowledgedState(state);
@@ -59,6 +67,20 @@ export function EditLevelDialog({ level, tierLabel }: EditLevelDialogProps) {
       >
         <form action={formAction} noValidate className="flex flex-col gap-5">
           {state.errors.form ? <Alert tone="danger">{t(`editDialog.errors.${state.errors.form}`)}</Alert> : null}
+          <TextField
+            name="name"
+            label={t("editDialog.name")}
+            required
+            maxLength={60}
+            defaultValue={state.values.name}
+            error={state.errors.name ? t(`editDialog.errors.${state.errors.name}`) : undefined}
+          />
+          <SelectField
+            name="finish"
+            label={t("editDialog.finish")}
+            options={finishOptions}
+            defaultValue={state.values.finish}
+          />
           <TextField
             name="price"
             label={t("editDialog.price")}

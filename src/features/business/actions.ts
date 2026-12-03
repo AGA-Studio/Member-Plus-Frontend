@@ -11,6 +11,7 @@ import { toFieldErrors, type CustomerFieldErrors } from "@/lib/customer-errors";
 import { exportMovementsCsv, type MovementExport, type MovementPeriod } from "@/lib/api/purchases";
 import { paymentMethods, type PaymentMethod } from "@/lib/domain";
 import { parseAmountToCents } from "@/lib/format";
+import { getLevelNameIssue, isLevelFinish, normalizeLevelName } from "@/lib/level-fields";
 import { requireActionPermission } from "@/lib/session";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -238,13 +239,14 @@ export async function cancelMembershipAction(id: number): Promise<boolean> {
 
 export type EditLevelState = {
   status: "idle" | "saved";
-  values: { price: string; discount: string; pointsPerTen: string; cashback: string };
+  values: { name: string; finish: string; price: string; discount: string; pointsPerTen: string; cashback: string };
   errors: {
+    name?: "nameRequired" | "nameTooLong";
     price?: "priceInvalid";
     discount?: "discountInvalid";
     pointsPerTen?: "pointsPerTenInvalid";
     cashback?: "cashbackInvalid";
-    form?: "unavailable";
+    form?: "finishInvalid" | "invalid" | "unavailable";
   };
 };
 
@@ -264,11 +266,16 @@ export async function updateLevelAction(
   await requireActionPermission("tiers.manage");
 
   const values = {
+    name: String(formData.get("name") ?? ""),
+    finish: readText(formData, "finish"),
     price: readText(formData, "price"),
     discount: readText(formData, "discount"),
     pointsPerTen: readText(formData, "pointsPerTen"),
     cashback: readText(formData, "cashback"),
   };
+  const name = normalizeLevelName(values.name);
+  const nameIssue = getLevelNameIssue(values.name);
+  const finish = isLevelFinish(values.finish) ? values.finish : null;
   const priceCents = /^\d{1,7}(\.\d{1,2})?$/.test(values.price.replace(/,/g, ""))
     ? parseAmountToCents(values.price)
     : Number.NaN;
@@ -277,23 +284,28 @@ export async function updateLevelAction(
   const cashback = readNumber(formData, "cashback");
   const errors: EditLevelState["errors"] = {};
 
+  if (nameIssue === "empty") errors.name = "nameRequired";
+  else if (nameIssue === "tooLong") errors.name = "nameTooLong";
+  if (!finish) errors.form = "finishInvalid";
   if (!Number.isInteger(priceCents) || priceCents < 0) errors.price = "priceInvalid";
   if (!isPercent(discount)) errors.discount = "discountInvalid";
   if (!isCount(pointsPerTen)) errors.pointsPerTen = "pointsPerTenInvalid";
   if (!isPercent(cashback)) errors.cashback = "cashbackInvalid";
-  if (Object.keys(errors).length > 0) return { status: "idle", values, errors };
+  if (Object.keys(errors).length > 0 || !finish) return { status: "idle", values, errors };
 
   const result = await updateLevel({
     id,
+    name,
+    tier: finish,
     priceCents,
     benefits: { discountPercent: discount, pointsPerTenPesos: pointsPerTen, cashbackPercent: cashback },
   });
   if (!result.ok) {
-    return { status: "idle", values, errors: result.reason === "invalid" ? { discount: "discountInvalid" } : { form: "unavailable" } };
+    return { status: "idle", values, errors: { form: result.reason === "invalid" ? "invalid" : "unavailable" } };
   }
 
   revalidatePath("/", "layout");
-  return { status: "saved", values, errors: {} };
+  return { status: "saved", values: { ...values, name }, errors: {} };
 }
 
 export async function exportMovementsAction(filters: {

@@ -795,6 +795,14 @@
       "edit": "Editar",
       "editDialog": {
         "title": "Editar nivel {tier}",
+        "name": "Nombre del nivel",
+        "finish": "Acabado de la tarjeta",
+        "finishes": {
+          "bronze": "Bronce",
+          "silver": "Plata",
+          "gold": "Oro",
+          "onyx": "Onyx"
+        },
         "price": "Precio del nivel (MXN)",
         "discount": "Descuento en cada compra (%)",
         "pointsPerTen": "Puntos por cada $10",
@@ -802,6 +810,10 @@
         "submit": "Guardar cambios",
         "saving": "Guardando…",
         "errors": {
+          "nameRequired": "Escribe el nombre del nivel.",
+          "nameTooLong": "El nombre puede tener hasta 60 caracteres.",
+          "finishInvalid": "Elige un acabado válido.",
+          "invalid": "Revisa los datos del nivel e inténtalo de nuevo.",
           "priceInvalid": "Escribe un precio de 0 en adelante.",
           "discountInvalid": "Escribe un valor entre 0 y 100.",
           "pointsPerTenInvalid": "Escribe un número de puntos de 0 en adelante.",
