@@ -10,6 +10,8 @@ import { entranceClasses } from "@/lib/motion";
 import { useGuardedAction } from "@/lib/use-action-guard";
 import { useNotifyOnce } from "@/lib/use-notify-once";
 import { cx } from "@/lib/cx";
+import { PlanLockNote } from "@/features/plans/plan-lock";
+import { usePlanLock } from "@/features/plans/plan-access";
 import { ColorField } from "./color-field";
 import { updateBusinessSettingsAction, type BusinessSettingsState } from "./settings-actions";
 
@@ -29,6 +31,7 @@ export function SettingsForm({ initialValues, businessInitials }: SettingsFormPr
   const guardedUpdate = useGuardedAction(updateBusinessSettingsAction, t("errors.unavailable"));
   const [state, formAction, saving] = useActionState(guardedUpdate, initialState);
   const hasErrors = Object.keys(state.errors).length > 0;
+  const colorLocked = usePlanLock("branding") !== null;
 
   useNotifyOnce(state, state.status === "saved", () => show("success", toasts("settingsSaved")));
   useNotifyOnce(state, hasErrors, () => {
@@ -90,13 +93,36 @@ export function SettingsForm({ initialValues, businessInitials }: SettingsFormPr
             <h2 className="text-subheading text-foreground">{t("color.title")}</h2>
             <p className="text-sm text-muted">{t("color.description")}</p>
           </div>
-          <ColorField
-            name="primaryColor"
-            defaultValue={state.values.primaryColor}
-            businessName={state.values.name}
-            businessInitials={businessInitials}
-            error={state.errors.primaryColor ? t(`errors.${state.errors.primaryColor}`) : undefined}
-          />
+          {colorLocked ? (
+            <div className="relative">
+              {/* `disabled` no envía los campos: el color guardado no se toca. */}
+              <fieldset
+                disabled
+                aria-hidden
+                className="pointer-events-none select-none opacity-70 blur-[5px]"
+              >
+                <ColorField
+                  name="primaryColor"
+                  defaultValue={state.values.primaryColor}
+                  businessName={state.values.name}
+                  businessInitials={businessInitials}
+                />
+              </fieldset>
+              <div className="absolute inset-0 flex items-center justify-center p-4">
+                <div className="w-full max-w-sm rounded-lg bg-surface/85 backdrop-blur-sm">
+                  <PlanLockNote kind="branding" />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <ColorField
+              name="primaryColor"
+              defaultValue={state.values.primaryColor}
+              businessName={state.values.name}
+              businessInitials={businessInitials}
+              error={state.errors.primaryColor ? t(`errors.${state.errors.primaryColor}`) : undefined}
+            />
+          )}
         </section>
       </div>
 

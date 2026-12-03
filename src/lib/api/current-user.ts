@@ -17,6 +17,7 @@ type BackendUser = {
   plan?: {
     images_enabled: boolean;
     exports_enabled: boolean;
+    branding_enabled: boolean;
     ai_enabled: boolean;
     history_days: number | null;
     usage?: PlanState["usage"];
@@ -48,7 +49,12 @@ function toPlanState(plan: BackendUser["plan"]): PlanState | null {
   if (!plan) return null;
 
   return {
-    features: { images: plan.images_enabled, exports: plan.exports_enabled, ai: plan.ai_enabled },
+    features: {
+      images: plan.images_enabled,
+      exports: plan.exports_enabled,
+      branding: plan.branding_enabled,
+      ai: plan.ai_enabled,
+    },
     usage: plan.usage ?? null,
     historyDays: plan.history_days,
   };
