@@ -7,6 +7,7 @@ import {
   countIssuedBetween,
   dateKey,
   linePath,
+  lockedDays,
   niceCeiling,
   percentChange,
   seriesFromDaily,
@@ -102,6 +103,25 @@ describe("seriesFromDaily", () => {
 
     expect(series.filter((point) => point.count === 0)).toHaveLength(6);
     expect(sumSeries(series)).toEqual({ revenueCents: 100, count: 1 });
+  });
+});
+
+describe("lockedDays", () => {
+  it("counts the days the plan does not reach in the chart window", () => {
+    expect(lockedDays(90, 60)).toBe(30);
+    expect(lockedDays(90, 365)).toBe(0);
+    expect(lockedDays(30, 60)).toBe(0);
+    expect(lockedDays(7, 0)).toBe(7);
+  });
+
+  it("treats an unlimited plan as nothing locked", () => {
+    expect(lockedDays(90, null)).toBe(0);
+    expect(lockedDays(90, undefined)).toBe(0);
+  });
+
+  it("never returns more days than the series has", () => {
+    expect(lockedDays(0, 60)).toBe(0);
+    expect(lockedDays(3, 90)).toBe(0);
   });
 });
 

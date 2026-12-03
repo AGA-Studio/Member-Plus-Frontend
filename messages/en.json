@@ -382,7 +382,11 @@
         "rangeGroup": "Chart period",
         "chart": "Sales per day chart",
         "empty": "There are no sales in this period yet.",
-        "partial": "Showing the latest {count} purchases."
+        "partial": "Showing the latest {count} purchases.",
+        "totalLimited": "Collected in the last {days, number} days (your plan)",
+        "lockedBand": "Plan of {days, number} days",
+        "lockedTooltip": "Outside your plan",
+        "planNote": "Your plan keeps {days, number} days of history."
       },
       "levels": {
         "title": "Customers by level",

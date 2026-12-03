@@ -104,6 +104,21 @@ export function sumSeries(series: DailyPoint[]): { revenueCents: number; count: 
   );
 }
 
+/**
+ * How many leading days of a series fall outside the plan's history.
+ *
+ * The API clamps the movement list, the export and the summaries to
+ * `history_days` (`plan_service.history_since()`), so those days arrive empty
+ * and would read as "no sales". The window is a rolling one (N×24 h), which
+ * makes the day on the boundary a partial day: it counts as locked so the
+ * chart never draws a half day as if it were complete.
+ */
+export function lockedDays(count: number, planDays: number | null | undefined): number {
+  if (planDays === null || planDays === undefined) return 0;
+
+  return Math.min(Math.max(count - planDays, 0), count);
+}
+
 export function percentChange(current: number, previous: number): number | null {
   if (previous === 0) return null;
 
