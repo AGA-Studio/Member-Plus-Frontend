@@ -7,6 +7,7 @@ import {
   parseInline,
   parseReply,
   revealStep,
+  roundAssistantWait,
   toAssistantFailure,
   type AssistantMessage,
 } from "./assistant";
@@ -42,6 +43,49 @@ describe("toAssistantFailure", () => {
   ] as const)("reads %i %s as %s", (status, code, failure) => {
     expect(toAssistantFailure(status, code)).toBe(failure);
   });
+
+  it("carries the rounded wait for a rate limit", () => {
+    expect(toAssistantFailure(429, "rate_limited", "61")).toEqual({
+      kind: "rateLimited",
+      retryAfterSeconds: 61,
+    });
+  });
+
+  it("keeps a rate limit without a valid wait", () => {
+    expect(toAssistantFailure(429, "rate_limited", null)).toEqual({
+      kind: "rateLimited",
+      retryAfterSeconds: null,
+    });
+    expect(toAssistantFailure(429, "rate_limited", "later")).toEqual({
+      kind: "rateLimited",
+      retryAfterSeconds: null,
+    });
+  });
+
+  it("does not change other 429 failures", () => {
+    expect(toAssistantFailure(429, null, "60")).toBe("unavailable");
+  });
+});
+
+describe("roundAssistantWait", () => {
+  it.each([
+    [0, { unit: "lessThanMinute" }],
+    [59, { unit: "lessThanMinute" }],
+    [60, { unit: "minute", count: 1 }],
+    [61, { unit: "minute", count: 2 }],
+    [3599, { unit: "minute", count: 60 }],
+    [3600, { unit: "hour", count: 1 }],
+    [86401, { unit: "hour", count: 25 }],
+  ] as const)("rounds %s seconds", (retryAfter, wait) => {
+    expect(roundAssistantWait(retryAfter)).toEqual(wait);
+  });
+
+  it.each([undefined, null, Number.NaN, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+    "returns null for missing or invalid value %s",
+    (retryAfter) => {
+      expect(roundAssistantWait(retryAfter)).toBeNull();
+    },
+  );
 });
 
 describe("parseInline", () => {

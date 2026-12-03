@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { MascotPlayer } from "@/features/mascot/mascot-player";
-import type { AssistantFailure } from "@/lib/assistant";
+import { roundAssistantWait, type AssistantFailure } from "@/lib/assistant";
 import { cx } from "@/lib/cx";
 import { AssistantAvatar } from "./assistant-avatar";
 import { AssistantMessage, ScrollReveal } from "./assistant-message";
@@ -44,25 +44,38 @@ type FailureProps = {
 
 function Failure({ failure, onRetry, onNavigate, open }: FailureProps) {
   const t = useTranslations("assistant");
+  const kind = typeof failure === "string" ? failure : failure.kind;
+  let message = typeof failure === "string" ? t(`failures.${failure}`) : t("failures.rateLimited");
+  const roundedWait = typeof failure === "string" ? null : roundAssistantWait(failure.retryAfterSeconds);
+
+  if (roundedWait) {
+    const wait =
+      roundedWait.unit === "lessThanMinute"
+        ? t("failures.rateLimitedLessThanMinute")
+        : roundedWait.unit === "minute"
+          ? t("failures.rateLimitedMinutes", { count: roundedWait.count })
+          : t("failures.rateLimitedHours", { count: roundedWait.count });
+    message = t("failures.rateLimitedWithWait", { wait });
+  }
 
   return (
     <ScrollReveal origin="left">
       <div role="alert" className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm">
         <span aria-hidden className="flex w-16 shrink-0 justify-center">
-          {failure === "stopped" ? (
+          {kind === "stopped" ? (
             <AssistantAvatar className="w-16" />
           ) : (
             <MascotPlayer clip="search" paused={!open} className="w-16" />
           )}
         </span>
         <div className="flex flex-col items-start gap-3">
-          <p className="text-base text-foreground">{t(`failures.${failure}`)}</p>
-          {failure === "planRequired" ? (
+          <p className="text-base text-foreground">{message}</p>
+          {kind === "planRequired" ? (
             <Link href="/plan" onClick={onNavigate} className={buttonStyles({ variant: "secondary", size: "md" })}>
               {t("seePlans")}
               <ArrowRight aria-hidden strokeWidth={1.75} className="size-4" />
             </Link>
-          ) : failure === "sessionExpired" ? null : (
+          ) : kind === "sessionExpired" ? null : (
             <Button variant="secondary" onClick={onRetry}>
               <RotateCcw aria-hidden strokeWidth={1.75} className="size-4" />
               {t("retry")}

@@ -1335,6 +1335,11 @@
     "failures": {
       "planRequired": "Your plan does not include Membi.",
       "unavailable": "Membi is not available right now.",
+      "rateLimited": "Membi reached its usage limit. Wait before trying again.",
+      "rateLimitedWithWait": "Membi reached its usage limit. Wait {wait} before trying again.",
+      "rateLimitedLessThanMinute": "less than a minute",
+      "rateLimitedMinutes": "{count, plural, one {# minute} other {# minutes}}",
+      "rateLimitedHours": "{count, plural, one {# hour} other {# hours}}",
       "offline": "No connection. Check your internet.",
       "stopped": "You stopped the answer.",
       "sessionExpired": "Your session ended."
