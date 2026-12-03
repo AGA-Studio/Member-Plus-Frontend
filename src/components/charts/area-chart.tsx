@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cx } from "@/lib/cx";
 import { AnimatedNumber } from "./animated-number";
-import { areaPath, linePath, niceCeiling, type Point } from "@/lib/dashboard";
+import { areaPath, linePath, lockedDays, niceCeiling, type Point } from "@/lib/dashboard";
 
 export type AreaRange = 7 | 30 | 90;
 
@@ -14,6 +14,8 @@ type AreaChartProps = {
   series: AreaDatum[];
   ranges: AreaRange[];
   initialRange: AreaRange;
+  /** Days of history the plan shows. `null` or missing means no limit. */
+  planDays?: number | null;
 };
 
 const height = 264;
@@ -34,10 +36,11 @@ function parseKey(key: string): Date {
   return new Date(year, month - 1, day);
 }
 
-export function AreaChart({ series, ranges, initialRange }: AreaChartProps) {
+export function AreaChart({ series, ranges, initialRange, planDays = null }: AreaChartProps) {
   const t = useTranslations("business.dashboard.chart");
   const format = useFormatter();
   const gradientId = useId();
+  const hatchId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [range, setRange] = useState<AreaRange>(initialRange);
@@ -54,9 +57,13 @@ export function AreaChart({ series, ranges, initialRange }: AreaChartProps) {
   }, []);
 
   const data = useMemo(() => series.slice(-range), [range, series]);
-  const total = useMemo(() => data.reduce((sum, point) => sum + point.revenueCents, 0), [data]);
-  const count = useMemo(() => data.reduce((sum, point) => sum + point.count, 0), [data]);
-  const max = niceCeiling(Math.max(...data.map((point) => point.revenueCents), 0));
+  const locked = useMemo(() => lockedDays(data.length, planDays), [data.length, planDays]);
+  // The days outside the plan hold no data (the API clamps the summaries), so
+  // they are cut from the line instead of being drawn as a run of zeroes.
+  const visible = useMemo(() => data.slice(locked), [data, locked]);
+  const total = useMemo(() => visible.reduce((sum, point) => sum + point.revenueCents, 0), [visible]);
+  const count = useMemo(() => visible.reduce((sum, point) => sum + point.count, 0), [visible]);
+  const max = niceCeiling(Math.max(...visible.map((point) => point.revenueCents), 0));
   const innerWidth = Math.max(width - margin.left - margin.right, 0);
   const innerHeight = height - margin.top - margin.bottom;
   const step = data.length > 1 ? innerWidth / (data.length - 1) : 0;
@@ -69,14 +76,30 @@ export function AreaChart({ series, ranges, initialRange }: AreaChartProps) {
       })),
     [data, innerHeight, max, step],
   );
+  const visiblePoints = useMemo(() => points.slice(locked), [points, locked]);
+
+  const boundaryX = locked > 0 ? (points[locked]?.x ?? width - margin.right) - step / 2 : margin.left;
+  const bandWidth = Math.max(boundaryX - margin.left, 0);
+  const planLabel = planDays === null ? "" : t("lockedBand", { days: planDays });
+  const chipWidth = Math.round(planLabel.length * 6.4) + 44;
 
   const baseline = margin.top + innerHeight;
-  const hasData = data.some((point) => point.revenueCents > 0);
+  const hasData = visible.some((point) => point.revenueCents > 0);
   const tickIndexes = useMemo(() => {
-    const ticks = Math.min(width < narrowWidth ? narrowTicks : wideTicks, data.length);
+    const shown = data.length - locked;
+    if (shown <= 0) return [];
+    const ticks = Math.min(width < narrowWidth ? narrowTicks : wideTicks, shown);
 
-    return Array.from(new Set(Array.from({ length: ticks }, (_, index) => Math.round((index * (data.length - 1)) / Math.max(ticks - 1, 1)))));
-  }, [data.length, width]);
+    // The labels describe the days with data: the locked band keeps the
+    // boundary but not a calendar of days nobody can read.
+    return Array.from(
+      new Set(
+        Array.from({ length: ticks }, (_, index) =>
+          locked + Math.round((index * (shown - 1)) / Math.max(ticks - 1, 1)),
+        ),
+      ),
+    );
+  }, [data.length, locked, width]);
 
   function money(cents: number): string {
     return format.number(cents / 100, currencyOptions);
@@ -126,7 +149,9 @@ export function AreaChart({ series, ranges, initialRange }: AreaChartProps) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <p className="text-sm text-muted">{t("total")}</p>
+          <p className="text-sm text-muted">
+            {locked > 0 ? t("totalLimited", { days: planDays ?? 0 }) : t("total")}
+          </p>
           <p className="font-display text-display font-semibold tabular-nums text-foreground"><AnimatedNumber value={total} divisor={100} options={currencyOptions} />
           </p>
           <p className="text-sm text-muted">{t("purchases", { count })}</p>
@@ -175,6 +200,9 @@ export function AreaChart({ series, ranges, initialRange }: AreaChartProps) {
                 <stop offset="0%" stopColor="currentColor" stopOpacity={0.28} />
                 <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
               </linearGradient>
+              <pattern id={hatchId} width={7} height={7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1={0} y1={0} x2={0} y2={7} strokeWidth={1.4} className="stroke-border-strong" />
+              </pattern>
             </defs>
 
             {Array.from({ length: gridLines + 1 }, (_, index) => {
@@ -198,12 +226,51 @@ export function AreaChart({ series, ranges, initialRange }: AreaChartProps) {
               );
             })}
 
+            {locked > 0 ? (
+              <g aria-hidden>
+                <rect x={margin.left} y={margin.top} width={bandWidth} height={innerHeight} className="fill-surface-muted" />
+                <rect
+                  x={margin.left}
+                  y={margin.top}
+                  width={bandWidth}
+                  height={innerHeight}
+                  fill={`url(#${hatchId})`}
+                  opacity={0.6}
+                />
+                <line
+                  x1={boundaryX}
+                  x2={boundaryX}
+                  y1={margin.top}
+                  y2={baseline}
+                  strokeDasharray="4 4"
+                  className="stroke-border-strong"
+                />
+                {bandWidth >= chipWidth + 24 ? (
+                  <g transform={`translate(${margin.left + 12} ${margin.top + 10})`}>
+                    <rect width={chipWidth} height={26} rx={13} className="fill-surface stroke-border" />
+                    <g transform="translate(14 6)">
+                      <rect x={0} y={5} width={12} height={9} rx={2} fill="none" strokeWidth={1.8} className="stroke-muted" />
+                      <path d="M3 5V3a3 3 0 0 1 6 0v2" fill="none" strokeWidth={1.8} strokeLinecap="round" className="stroke-muted" />
+                    </g>
+                    <text x={34} y={17.5} className="fill-foreground text-xs font-medium">
+                      {planLabel}
+                    </text>
+                  </g>
+                ) : (
+                  <g transform={`translate(${margin.left + bandWidth / 2} ${margin.top + 12})`}>
+                    <rect x={-9} y={0} width={18} height={13} rx={3} fill="none" strokeWidth={1.8} className="stroke-muted" />
+                    <path d="M-4 0v-4a4 4 0 0 1 8 0v4" fill="none" strokeWidth={1.8} strokeLinecap="round" className="stroke-muted" />
+                  </g>
+                )}
+              </g>
+            ) : null}
+
             {tickIndexes.map((index) => (
               <text
                 key={index}
-                x={points[index]?.x ?? 0}
+                x={index === 0 && locked > 0 ? boundaryX : (points[index]?.x ?? 0)}
                 y={height - 8}
-                textAnchor={index === 0 ? "start" : index === data.length - 1 ? "end" : "middle"}
+                textAnchor={index === 0 || index === data.length - 1 ? (index === 0 ? "start" : "end") : "middle"}
                 className="fill-muted text-xs"
               >
                 {dayLabel(data[index].key)}
@@ -213,9 +280,9 @@ export function AreaChart({ series, ranges, initialRange }: AreaChartProps) {
             <g key={range}>
               {hasData ? (
                 <>
-                  <path d={areaPath(points, baseline)} fill={`url(#${gradientId})`} className="chart-fade" />
+                  <path d={areaPath(visiblePoints, baseline)} fill={`url(#${gradientId})`} className="chart-fade" />
                   <path
-                    d={linePath(points)}
+                    d={linePath(visiblePoints)}
                     pathLength={1}
                     strokeWidth={2.5}
                     strokeLinecap="round"
@@ -225,7 +292,7 @@ export function AreaChart({ series, ranges, initialRange }: AreaChartProps) {
                 </>
               ) : (
                 <text
-                  x={margin.left + innerWidth / 2}
+                  x={(visiblePoints[0]?.x ?? margin.left) + (width - margin.right - (visiblePoints[0]?.x ?? margin.left)) / 2}
                   y={margin.top + innerHeight / 2}
                   textAnchor="middle"
                   className="fill-muted text-base"
@@ -245,19 +312,33 @@ export function AreaChart({ series, ranges, initialRange }: AreaChartProps) {
                   strokeDasharray="3 4"
                   className="stroke-border-strong"
                 />
-                <circle cx={activePoint.x} cy={activePoint.y} r={5} strokeWidth={2.5} className="fill-surface stroke-primary" />
-                <g transform={`translate(${tooltipX} ${tooltipY})`}>
-                  <rect width={tooltipWidth} height={tooltipHeight} rx={10} className="fill-ink-900 stroke-white/10" />
-                  <text x={12} y={21} className="fill-ink-300 text-xs">
-                    {dayLabel(active.key, true)}
-                  </text>
-                  <text x={12} y={41} className="fill-white text-sm font-semibold tabular-nums">
-                    {money(active.revenueCents)}
-                  </text>
-                  <text x={tooltipWidth - 12} y={41} textAnchor="end" className="fill-ink-300 text-xs">
-                    {t("tooltipPurchases", { count: active.count })}
-                  </text>
-                </g>
+                {hovered !== null && hovered < locked ? (
+                  <g transform={`translate(${tooltipX} ${tooltipY})`}>
+                    <rect width={tooltipWidth} height={44} rx={10} className="fill-surface stroke-border" />
+                    <text x={12} y={18} className="fill-muted text-xs">
+                      {dayLabel(active.key, true)}
+                    </text>
+                    <text x={12} y={34} className="fill-foreground text-sm font-semibold">
+                      {t("lockedTooltip")}
+                    </text>
+                  </g>
+                ) : (
+                  <>
+                    <circle cx={activePoint.x} cy={activePoint.y} r={5} strokeWidth={2.5} className="fill-surface stroke-primary" />
+                    <g transform={`translate(${tooltipX} ${tooltipY})`}>
+                      <rect width={tooltipWidth} height={tooltipHeight} rx={10} className="fill-ink-900 stroke-white/10" />
+                      <text x={12} y={21} className="fill-ink-300 text-xs">
+                        {dayLabel(active.key, true)}
+                      </text>
+                      <text x={12} y={41} className="fill-white text-sm font-semibold tabular-nums">
+                        {money(active.revenueCents)}
+                      </text>
+                      <text x={tooltipWidth - 12} y={41} textAnchor="end" className="fill-ink-300 text-xs">
+                        {t("tooltipPurchases", { count: active.count })}
+                      </text>
+                    </g>
+                  </>
+                )}
               </g>
             ) : null}
 
@@ -280,11 +361,17 @@ export function AreaChart({ series, ranges, initialRange }: AreaChartProps) {
       <table className="sr-only">
         <caption>{t("chart")}</caption>
         <tbody>
-          {data.map((point) => (
+          {data.map((point, index) => (
             <tr key={point.key}>
               <th scope="row">{dayLabel(point.key, true)}</th>
-              <td>{money(point.revenueCents)}</td>
-              <td>{t("tooltipPurchases", { count: point.count })}</td>
+              {index < locked ? (
+                <td colSpan={2}>{t("lockedTooltip")}</td>
+              ) : (
+                <>
+                  <td>{money(point.revenueCents)}</td>
+                  <td>{t("tooltipPurchases", { count: point.count })}</td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>
