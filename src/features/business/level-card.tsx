@@ -56,11 +56,16 @@ export async function LevelCard({ level, sharePercent, popular }: LevelCardProps
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
-      <header className={cx("flex min-h-32 min-w-0 items-start justify-between gap-3 p-5", headerClasses[level.tier])}>
+      <header
+        className={cx(
+          "flex min-h-32 min-w-0 flex-wrap content-start items-start justify-between gap-3 p-5",
+          headerClasses[level.tier],
+        )}
+      >
         <h2
           data-text={level.name}
           className={cx(
-            "min-w-0 font-display font-bold wrap-anywhere",
+            "max-w-full min-w-0 font-display font-bold wrap-break-word",
             level.name.length > shortNameLength ? "text-heading" : "text-display",
             shineClasses[level.tier],
           )}
