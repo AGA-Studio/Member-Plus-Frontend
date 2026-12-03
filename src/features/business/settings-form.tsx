@@ -94,12 +94,12 @@ export function SettingsForm({ initialValues, businessInitials }: SettingsFormPr
             <p className="text-sm text-muted">{t("color.description")}</p>
           </div>
           {colorLocked ? (
-            <div className="relative">
+            <div className="relative max-h-72 overflow-hidden rounded-md">
               {/* `disabled` no envía los campos: el color guardado no se toca. */}
               <fieldset
                 disabled
                 aria-hidden
-                className="pointer-events-none select-none opacity-70 blur-[5px]"
+                className="pointer-events-none select-none opacity-70 blur-[5px] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
               >
                 <ColorField
                   name="primaryColor"
@@ -109,7 +109,7 @@ export function SettingsForm({ initialValues, businessInitials }: SettingsFormPr
                 />
               </fieldset>
               <div className="absolute inset-0 flex items-center justify-center p-4">
-                <div className="w-full max-w-sm rounded-lg bg-surface/85 backdrop-blur-sm">
+                <div className="w-full max-w-sm rounded-lg bg-surface/90">
                   <PlanLockNote kind="branding" />
                 </div>
               </div>
