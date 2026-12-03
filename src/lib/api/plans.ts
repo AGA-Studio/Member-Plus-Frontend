@@ -13,6 +13,7 @@ type BackendPlan = {
   history_days: number | null;
   images_enabled: boolean;
   exports_enabled: boolean;
+  branding_enabled: boolean;
   ai_enabled: boolean;
   ai_messages_month: number;
   trial_days: number;
@@ -40,6 +41,7 @@ function toPlan(plan: BackendPlan): Plan {
     historyDays: plan.history_days,
     imagesEnabled: plan.images_enabled,
     exportsEnabled: plan.exports_enabled,
+    brandingEnabled: plan.branding_enabled,
     aiEnabled: plan.ai_enabled,
     aiMessagesMonth: plan.ai_messages_month,
     trialDays: plan.trial_days,

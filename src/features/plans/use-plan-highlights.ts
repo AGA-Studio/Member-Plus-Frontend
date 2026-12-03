@@ -9,6 +9,7 @@ export function usePlanHighlights(): (plan: Plan) => string[] {
     plan.maxUsers === null ? t("usersUnlimited") : t("users", { count: plan.maxUsers }),
     plan.historyDays === null ? t("historyFull") : t("history", { days: plan.historyDays }),
     ...(plan.imagesEnabled ? [t("images")] : []),
+    ...(plan.brandingEnabled ? [t("branding")] : []),
     ...(plan.exportsEnabled ? [t("exports")] : []),
   ];
 }

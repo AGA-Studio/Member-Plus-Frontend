@@ -150,6 +150,7 @@
       "history": "Historial de movimientos de {days, number} días",
       "historyFull": "Historial completo de movimientos",
       "images": "Logo y fotos de clientes",
+      "branding": "Color propio en la interfaz",
       "exports": "Exportar movimientos"
     },
     "privacyNotice": "Member+, con domicilio en Tijuana, Baja California, México, trata tu nombre, correo, contraseña y los datos de tu negocio para crear tu cuenta y darte el servicio. No los usa para publicidad ni los vende. Para limitar su uso, presenta tu solicitud a Neyzer Toledo. El aviso completo está en el enlace de la casilla.",
@@ -1050,6 +1051,7 @@
       "history": "Historial de movimientos de {days, number} días",
       "historyFull": "Historial completo de movimientos",
       "images": "Logo y fotos",
+      "branding": "Color propio en la interfaz",
       "exports": "Descargar movimientos en CSV",
       "excluded": "{feature} (no incluido)"
     },
@@ -1089,6 +1091,7 @@
         "devices": "Lectores",
         "history": "Historial",
         "images": "Logo y fotos",
+        "branding": "Color propio",
         "exports": "Descargar CSV",
         "ai": "Membi, asistente de IA"
       },
@@ -1117,6 +1120,7 @@
         "usersOver": "Tienes {used, number} usuarios activos y el plan permite {limit, number}. No se borra ninguno, pero no podrás crear más.",
         "imagesLost": "Ya no podrás subir logo ni fotos.",
         "exportsLost": "Ya no podrás descargar movimientos.",
+        "brandingLost": "Tu interfaz vuelve al azul de Member+. Tu color queda guardado y reaparece si vuelves a un plan de pago.",
         "historyShorter": "Verás menos días de historial de movimientos."
       },
       "failures": {
@@ -1142,6 +1146,7 @@
       "messages": {
         "images": "Subir fotos y logo no está en tu plan.",
         "exports": "Exportar a CSV no está en tu plan.",
+        "branding": "Cambiar el color de tu interfaz no está en tu plan.",
         "ai": "Membi, el asistente de IA, no está en tu plan.",
         "customers": "Llegaste al límite de clientes de tu plan.",
         "users": "Llegaste al límite de usuarios de tu plan."

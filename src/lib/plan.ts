@@ -29,7 +29,7 @@ export function isTrialRunning(trialEndsAt: string | null, now: Date): boolean {
 }
 
 export type PlanChangeWarning =
-  | { kind: "trialEnds" | "imagesLost" | "exportsLost" | "historyShorter" }
+  | { kind: "trialEnds" | "imagesLost" | "exportsLost" | "brandingLost" | "historyShorter" }
   | { kind: "customersOver" | "usersOver"; used: number; limit: number };
 
 export function planChangeWarnings({ plan, trialActive, usage }: PlanSummary, target: Plan): PlanChangeWarning[] {
@@ -45,6 +45,7 @@ export function planChangeWarnings({ plan, trialActive, usage }: PlanSummary, ta
   }
   if (plan.imagesEnabled && !target.imagesEnabled) warnings.push({ kind: "imagesLost" });
   if (plan.exportsEnabled && !target.exportsEnabled) warnings.push({ kind: "exportsLost" });
+  if (plan.brandingEnabled && !target.brandingEnabled) warnings.push({ kind: "brandingLost" });
   if (target.historyDays !== null && (plan.historyDays === null || target.historyDays < plan.historyDays)) {
     warnings.push({ kind: "historyShorter" });
   }
@@ -65,7 +66,7 @@ export function localizedPlanName(
   return translatedKey ? translate(translatedKey) : name;
 }
 
-export type PlanLock = "images" | "exports" | "ai" | "customers" | "users";
+export type PlanLock = "images" | "exports" | "branding" | "ai" | "customers" | "users";
 
 export type PlanUpgrade = { key: string; name: string };
 
@@ -74,12 +75,18 @@ export type PlanAccess = {
   historyDays: number | null;
 };
 
-const planFeatures = ["images", "exports", "ai"] as const;
+const planFeatures = ["images", "exports", "branding", "ai"] as const;
 const planCapacities = ["customers", "users"] as const;
 
 export function planStateOf({ plan, usage }: PlanSummary): PlanState {
   return {
-    features: { images: plan.imagesEnabled, exports: plan.exportsEnabled, ai: plan.aiEnabled },
+    features: {
+      images: plan.imagesEnabled,
+      exports: plan.exportsEnabled,
+      // `!== false`: si el API aún no manda el campo, no se bloquea a nadie.
+      branding: plan.brandingEnabled !== false,
+      ai: plan.aiEnabled,
+    },
     usage,
     historyDays: plan.historyDays,
   };
@@ -88,6 +95,7 @@ export function planStateOf({ plan, usage }: PlanSummary): PlanState {
 function includes(plan: Plan, lock: PlanLock, used: number): boolean {
   if (lock === "images") return plan.imagesEnabled;
   if (lock === "exports") return plan.exportsEnabled;
+  if (lock === "branding") return plan.brandingEnabled !== false;
   if (lock === "ai") return plan.aiEnabled;
   const limit = lock === "customers" ? plan.maxCustomers : plan.maxUsers;
 
@@ -112,4 +120,13 @@ export function planAccess({ features, usage, historyDays }: PlanState, plans: r
   }
 
   return { locks, historyDays };
+}
+
+/**
+ * El color guardado solo se pinta si el plan incluye marca. El plan Gratis usa el
+ * azul de Member+; el color no se borra y reaparece al volver a un plan de pago.
+ * Sin plan (o si `/auth/me` no lo trajo) no se bloquea: el API sigue siendo la puerta.
+ */
+export function brandingAllowed(plan: PlanState | null | undefined): boolean {
+  return plan?.features.branding !== false;
 }
