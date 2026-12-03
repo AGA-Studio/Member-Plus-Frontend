@@ -24,6 +24,7 @@ export function PlanCatalog({ plans }: { plans: Plan[] }) {
         value: plan.historyDays === null ? catalog("historyFull") : catalog("historyDays", { days: plan.historyDays }),
       },
       { key: "images", value: availability(plan.imagesEnabled) },
+      { key: "branding", value: availability(plan.brandingEnabled) },
       { key: "exports", value: availability(plan.exportsEnabled) },
       {
         key: "ai",

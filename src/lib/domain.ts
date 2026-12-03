@@ -135,6 +135,7 @@ export type Plan = {
   historyDays: number | null;
   imagesEnabled: boolean;
   exportsEnabled: boolean;
+  brandingEnabled: boolean;
   aiEnabled: boolean;
   aiMessagesMonth: number;
   trialDays: number;
@@ -147,7 +148,7 @@ export type PlanUsageItem = {
 };
 
 export type PlanState = {
-  features: { images: boolean; exports: boolean; ai: boolean };
+  features: { images: boolean; exports: boolean; branding: boolean; ai: boolean };
   usage: { customers: PlanUsageItem; users: PlanUsageItem } | null;
   historyDays: number | null;
 };

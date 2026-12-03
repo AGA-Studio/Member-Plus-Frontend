@@ -54,6 +54,7 @@ function summaryWith(overrides: Partial<PlanSummary>): PlanSummary {
       historyDays: 365,
       imagesEnabled: true,
       exportsEnabled: true,
+      brandingEnabled: true,
       aiEnabled: false,
       aiMessagesMonth: 0,
       trialDays: 0,
@@ -114,6 +115,7 @@ describe("planChangeWarnings", () => {
     historyDays: 60,
     imagesEnabled: false,
     exportsEnabled: false,
+    brandingEnabled: false,
   };
   const unlimited = { ...summaryWith({}).plan, id: 3, maxCustomers: null, maxUsers: null, historyDays: null };
 
@@ -128,7 +130,7 @@ describe("planChangeWarnings", () => {
     });
     const current = {
       ...summary,
-      plan: { ...summary.plan, historyDays: null, imagesEnabled: true, exportsEnabled: true },
+      plan: { ...summary.plan, historyDays: null, imagesEnabled: true, exportsEnabled: true, brandingEnabled: true },
     };
 
     expect(planChangeWarnings(current, free)).toEqual([
@@ -137,6 +139,7 @@ describe("planChangeWarnings", () => {
       { kind: "usersOver", used: 3, limit: 2 },
       { kind: "imagesLost" },
       { kind: "exportsLost" },
+      { kind: "brandingLost" },
       { kind: "historyShorter" },
     ]);
   });
@@ -179,13 +182,25 @@ describe("planAccess", () => {
     historyDays: 60,
     imagesEnabled: false,
     exportsEnabled: false,
+    brandingEnabled: false,
     aiEnabled: false,
   };
-  const counter = { ...free, key: "counter", name: "Mostrador", priceCents: 19_900, maxCustomers: 300, maxUsers: 3, historyDays: 365, imagesEnabled: true, exportsEnabled: true };
+  const counter = {
+    ...free,
+    key: "counter",
+    name: "Mostrador",
+    priceCents: 19_900,
+    maxCustomers: 300,
+    maxUsers: 3,
+    historyDays: 365,
+    imagesEnabled: true,
+    exportsEnabled: true,
+    brandingEnabled: true,
+  };
   const full = { ...counter, key: "business", name: "Negocio", priceCents: 39_900, maxCustomers: null, maxUsers: 8, historyDays: null, aiEnabled: true };
   const catalog = [full, free, counter];
   const state = {
-    features: { images: false, exports: false, ai: false },
+    features: { images: false, exports: false, branding: false, ai: false },
     usage: { customers: { used: 50, limit: 50 }, users: { used: 1, limit: 2 } },
     historyDays: 60,
   };
@@ -196,6 +211,7 @@ describe("planAccess", () => {
     expect(access.locks).toEqual({
       images: { upgrade: { key: "counter", name: "Mostrador" } },
       exports: { upgrade: { key: "counter", name: "Mostrador" } },
+      branding: { upgrade: { key: "counter", name: "Mostrador" } },
       ai: { upgrade: { key: "business", name: "Negocio" } },
       customers: { upgrade: { key: "counter", name: "Mostrador" } },
     });
@@ -210,7 +226,7 @@ describe("planAccess", () => {
   });
 
   it("locks nothing when everything is included and there is room", () => {
-    const included = { images: true, exports: true, ai: true };
+    const included = { images: true, exports: true, branding: true, ai: true };
 
     expect(planAccess({ features: included, usage: null, historyDays: null }, catalog)).toEqual({ locks: {}, historyDays: null });
   });
@@ -220,6 +236,6 @@ describe("planAccess", () => {
 
     expect(
       planStateOf({ plan: free, trialEndsAt: null, trialActive: false, canChangePlan: false, unitPriceCents: null, usage }),
-    ).toEqual({ features: { images: false, exports: false, ai: false }, usage, historyDays: 60 });
+    ).toEqual({ features: { images: false, exports: false, branding: false, ai: false }, usage, historyDays: 60 });
   });
 });

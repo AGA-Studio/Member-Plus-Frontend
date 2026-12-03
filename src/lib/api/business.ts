@@ -3,7 +3,8 @@ import { backendCall, fieldFromValidationError } from "./backend";
 export type BusinessSettingsInput = {
   name: string;
   validityMonths: number;
-  primaryColor: string | null;
+  /** Omitido = no tocar el color guardado (la card está bloqueada por el plan). */
+  primaryColor?: string | null;
 };
 
 export type BusinessSettingsResult =
@@ -15,7 +16,7 @@ export async function updateBusinessSettings(input: BusinessSettingsInput): Prom
     body: {
       name: input.name,
       validity_months: input.validityMonths,
-      primary_color: input.primaryColor,
+      ...("primaryColor" in input ? { primary_color: input.primaryColor } : {}),
     },
   });
   if (result.ok) return { ok: true };

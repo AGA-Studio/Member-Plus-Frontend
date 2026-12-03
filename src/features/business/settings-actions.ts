@@ -33,10 +33,12 @@ export async function updateBusinessSettingsAction(
 ): Promise<BusinessSettingsState> {
   await requireActionPermission("business.manage");
 
+  const colorSent = formData.has("primaryColor");
   const values = {
     name: readText(formData, "name"),
     validityMonths: readText(formData, "validityMonths"),
-    primaryColor: readText(formData, "primaryColor"),
+    // Sin el campo (card bloqueada por el plan) se conserva lo que ya había.
+    primaryColor: colorSent ? readText(formData, "primaryColor") : _previousState.values.primaryColor,
   };
   const name = values.name.split(/\s+/).filter(Boolean).join(" ");
   const validityMonths = /^\d+$/.test(values.validityMonths.trim()) ? Number(values.validityMonths.trim()) : Number.NaN;
@@ -47,10 +49,14 @@ export async function updateBusinessSettingsAction(
   if (!(validityMonths >= validityMinMonths && validityMonths <= validityMaxMonths)) {
     errors.validityMonths = "validityInvalid";
   }
-  if (values.primaryColor.trim() !== "" && color === null) errors.primaryColor = "colorInvalid";
+  if (colorSent && values.primaryColor.trim() !== "" && color === null) errors.primaryColor = "colorInvalid";
   if (errors.name || errors.validityMonths || errors.primaryColor) return { status: "idle", values, errors };
 
-  const result = await updateBusinessSettings({ name, validityMonths, primaryColor: color });
+  const result = await updateBusinessSettings({
+    name,
+    validityMonths,
+    ...(colorSent ? { primaryColor: color } : {}),
+  });
   if (!result.ok) {
     const failure: BusinessSettingsState["errors"] =
       result.reason === "nameInvalid"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Alert } from "@/components/ui/alert";
+import { CashierClearProvider, Clearable } from "@/features/cashier/cashier-clear";
 import { MemberSummary, MemberSummaryPlaceholder } from "@/features/cashier/member-summary";
 import { PurchaseForm } from "@/features/cashier/purchase-form";
 import { ScanDialog } from "@/features/cashier/scan-dialog";
@@ -32,32 +33,38 @@ export default async function CashierPage({ searchParams }: PageProps<"/caja">) 
       {member && member.status !== "active" ? (
         <Alert tone="warning">{t(`inactiveNotice.${member.status}`)}</Alert>
       ) : null}
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-center lg:gap-8">
-        <div className="flex flex-col gap-4 lg:w-105 lg:shrink-0">
-          <ScanDialog hasMember={member !== null} />
-          {member ? (
-            <MemberSummary member={member} businessName={user.businessName} />
-          ) : (
-            <MemberSummaryPlaceholder />
-          )}
+      <CashierClearProvider>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-center lg:gap-8">
+          <div className="flex flex-col gap-4 lg:w-105 lg:shrink-0">
+            <ScanDialog hasMember={member !== null} />
+            <Clearable motion="lift">
+              {member ? (
+                <MemberSummary member={member} businessName={user.businessName} />
+              ) : (
+                <MemberSummaryPlaceholder />
+              )}
+            </Clearable>
+          </div>
+          <div className="lg:w-140">
+            <Clearable motion="fade">
+              <PurchaseForm
+                key={member?.code ?? "empty"}
+                member={
+                  member
+                    ? {
+                        id: member.id,
+                        status: member.status,
+                        cashbackBalanceCents: member.cashbackBalanceCents,
+                        benefits: member.benefits,
+                        tierLabel: member.tierName,
+                      }
+                    : null
+                }
+              />
+            </Clearable>
+          </div>
         </div>
-        <div className="lg:w-140">
-          <PurchaseForm
-            key={member?.code ?? "empty"}
-            member={
-              member
-                ? {
-                    id: member.id,
-                    status: member.status,
-                    cashbackBalanceCents: member.cashbackBalanceCents,
-                    benefits: member.benefits,
-                    tierLabel: member.tierName,
-                  }
-                : null
-            }
-          />
-        </div>
-      </div>
+      </CashierClearProvider>
     </div>
   );
 }
