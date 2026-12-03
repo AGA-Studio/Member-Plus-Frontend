@@ -1,4 +1,5 @@
 import type { UserRole } from "@/lib/domain";
+import { toPasswordUpdateResult, type PasswordUpdateResult } from "@/lib/password";
 import { userRoleOf, type BackendRole } from "@/lib/roles";
 
 export type LoginRole = UserRole;
@@ -71,4 +72,29 @@ export const signedOutEvent = "memberplus:signed-out";
 export async function logoutFromBackend(): Promise<void> {
   await fetch("/api/v1/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
   window.dispatchEvent(new Event(signedOutEvent));
+}
+
+export async function updatePasswordWithBackend(
+  currentPassword: string,
+  newPassword: string,
+): Promise<PasswordUpdateResult> {
+  let response: Response;
+
+  try {
+    response = await fetch("/api/v1/user/password/update", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    });
+  } catch {
+    return { ok: false, kind: "unavailable" };
+  }
+
+  if (response.status === 200) return { ok: true };
+
+  const body = (await response.json().catch(() => null)) as { code?: unknown } | null;
+  const code = typeof body?.code === "string" ? body.code : null;
+
+  return toPasswordUpdateResult(response.status, code, response.headers.get("Retry-After"));
 }

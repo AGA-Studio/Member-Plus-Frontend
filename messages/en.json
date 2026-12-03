@@ -47,6 +47,7 @@
       "edit": "Change your profile photo",
       "title": "Your profile photo",
       "description": "It appears on your account inside Member+.",
+      "changePassword": "Change password",
       "photo": "Photo",
       "save": "Save photo",
       "saving": "Saving…",
@@ -59,6 +60,26 @@
         "storageUnavailable": "Image storage is not available right now. Try again later.",
         "planRequired": "The business plan does not include photos.",
         "unavailable": "We couldn't save your photo. Try again."
+      }
+    },
+    "password": {
+      "title": "Change password",
+      "description": "Enter your current password and choose a new one with {min} to {max} characters.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "newPasswordConfirmation": "Repeat new password",
+      "submit": "Change password",
+      "submitting": "Changing password…",
+      "errors": {
+        "currentPasswordRequired": "Enter your current password.",
+        "currentPasswordInvalid": "The current password doesn't match. Check it and try again.",
+        "newPasswordRequired": "Enter a new password.",
+        "newPasswordInvalid": "The new password must have {min} to {max} characters.",
+        "newPasswordConfirmationRequired": "Repeat the new password.",
+        "newPasswordMismatch": "The new passwords don't match.",
+        "lockedSeconds": "Too many attempts. Try again in {count, plural, one {# second} other {# seconds}}.",
+        "lockedMinutes": "Too many attempts. Try again in {count, plural, one {# minute} other {# minutes}}.",
+        "unavailable": "We couldn't change your password right now. Try again in a moment."
       }
     },
     "dismissToast": "Dismiss notice",
@@ -973,6 +994,7 @@
     "customerPhotoRemoved": "Customer photo removed.",
     "profilePhotoSaved": "Profile photo saved.",
     "profilePhotoRemoved": "Profile photo removed.",
+    "passwordChanged": "Password changed. We signed out your other sessions.",
     "settingsSaved": "Settings saved.",
     "userCreated": "User created.",
     "userUpdated": "User updated.",

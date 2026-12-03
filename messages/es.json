@@ -47,6 +47,7 @@
       "edit": "Cambiar tu foto de perfil",
       "title": "Tu foto de perfil",
       "description": "Aparece en tu cuenta dentro de Member+.",
+      "changePassword": "Cambiar contraseña",
       "photo": "Foto",
       "save": "Guardar foto",
       "saving": "Guardando…",
@@ -59,6 +60,26 @@
         "storageUnavailable": "El almacenamiento de imágenes no está disponible por ahora. Inténtalo más tarde.",
         "planRequired": "El plan del negocio no incluye fotos.",
         "unavailable": "No pudimos guardar tu foto. Inténtalo de nuevo."
+      }
+    },
+    "password": {
+      "title": "Cambiar contraseña",
+      "description": "Escribe tu contraseña actual y elige una nueva de {min} a {max} caracteres.",
+      "currentPassword": "Contraseña actual",
+      "newPassword": "Contraseña nueva",
+      "newPasswordConfirmation": "Repetir contraseña nueva",
+      "submit": "Cambiar contraseña",
+      "submitting": "Cambiando contraseña…",
+      "errors": {
+        "currentPasswordRequired": "Escribe tu contraseña actual.",
+        "currentPasswordInvalid": "La contraseña actual no coincide. Revísala e inténtalo de nuevo.",
+        "newPasswordRequired": "Escribe una contraseña nueva.",
+        "newPasswordInvalid": "La contraseña nueva debe tener de {min} a {max} caracteres.",
+        "newPasswordConfirmationRequired": "Repite la contraseña nueva.",
+        "newPasswordMismatch": "Las contraseñas nuevas no coinciden.",
+        "lockedSeconds": "Demasiados intentos. Inténtalo de nuevo en {count, plural, one {# segundo} other {# segundos}}.",
+        "lockedMinutes": "Demasiados intentos. Inténtalo de nuevo en {count, plural, one {# minuto} other {# minutos}}.",
+        "unavailable": "No pudimos cambiar tu contraseña ahora. Inténtalo de nuevo en un momento."
       }
     },
     "dismissToast": "Cerrar aviso",
@@ -973,6 +994,7 @@
     "customerPhotoRemoved": "Foto del cliente quitada.",
     "profilePhotoSaved": "Foto de perfil guardada.",
     "profilePhotoRemoved": "Foto de perfil quitada.",
+    "passwordChanged": "Contraseña cambiada. Cerramos tus otras sesiones.",
     "settingsSaved": "Configuración guardada.",
     "userCreated": "Usuario creado.",
     "userUpdated": "Usuario actualizado.",
