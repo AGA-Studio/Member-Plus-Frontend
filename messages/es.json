@@ -1007,6 +1007,7 @@
     "logoRemoved": "Logo quitado.",
     "businessSuspended": "Negocio suspendido.",
     "businessReactivated": "Negocio reactivado.",
+    "businessPlanAssigned": "Plan {plan} asignado.",
     "planChanged": "Cambiaste al plan {plan}."
   },
   "system": {
@@ -1252,6 +1253,24 @@
         "keep": "Cancelar",
         "confirm": "Reactivar",
         "confirming": "Reactivando…"
+      },
+      "planAssignment": {
+        "open": "Cambiar plan",
+        "catalogUnavailable": "No se pudieron cargar los planes. Recarga la página para intentarlo de nuevo.",
+        "title": "Cambiar plan de {name}",
+        "planLabel": "Plan",
+        "priceLabel": "Precio acordado al mes (MXN)",
+        "priceHint": "Déjalo vacío para usar el precio de lista del plan.",
+        "note": "Asignar el plan termina cualquier prueba en curso y no realiza ningún cargo.",
+        "cancel": "Cancelar",
+        "submit": "Asignar plan",
+        "submitting": "Asignando…",
+        "errors": {
+          "priceInvalid": "Ingresa un precio entre {min} y {max}, con hasta dos decimales.",
+          "planInvalid": "El plan seleccionado ya no está disponible. Elige otro plan.",
+          "notFound": "Este negocio ya no existe.",
+          "unavailable": "No se pudo asignar el plan. Inténtalo de nuevo."
+        }
       },
       "errors": {
         "unavailable": "No se pudo cambiar el estado del negocio. Inténtalo de nuevo.",

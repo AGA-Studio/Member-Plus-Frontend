@@ -10,8 +10,10 @@ import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { BusinessLogo } from "@/components/ui/business-logo";
 import { Reveal } from "@/components/ui/reveal";
 import { PlanOverview } from "@/features/plans/plan-overview";
+import { BusinessPlanDialog } from "@/features/platform/business-plan-dialog";
 import { BusinessStatusButton } from "@/features/platform/business-status-button";
 import { getPlatformBusiness } from "@/lib/api/platform";
+import { listPublicPlans } from "@/lib/api/plans";
 import type { BusinessStatus } from "@/lib/domain";
 
 export const instant = false;
@@ -40,6 +42,8 @@ export default async function PlatformBusinessPage({ params }: PageProps<"/plata
 
   const business = await getPlatformBusiness(id);
   if (!business) notFound();
+
+  const plans = await listPublicPlans().catch(() => null);
 
   const t = await getTranslations("platform.detail");
   const statusLabels = await getTranslations("platform.status");
@@ -82,12 +86,21 @@ export default async function PlatformBusinessPage({ params }: PageProps<"/plata
             </div>
           </div>
         </div>
-        <BusinessStatusButton
-          id={business.id}
-          name={business.name}
-          status={business.status}
-          className="w-full sm:w-auto"
-        />
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-start">
+          <BusinessPlanDialog
+            id={business.id}
+            name={business.name}
+            currentPlanKey={business.assignedPlanKey}
+            plans={plans}
+            className="w-full sm:w-auto"
+          />
+          <BusinessStatusButton
+            id={business.id}
+            name={business.name}
+            status={business.status}
+            className="w-full sm:w-auto"
+          />
+        </div>
       </Reveal>
 
       {business.status === "suspended" ? (

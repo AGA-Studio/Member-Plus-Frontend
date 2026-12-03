@@ -1007,6 +1007,7 @@
     "logoRemoved": "Logo removed.",
     "businessSuspended": "Business suspended.",
     "businessReactivated": "Business reactivated.",
+    "businessPlanAssigned": "{plan} plan assigned.",
     "planChanged": "You switched to the {plan} plan."
   },
   "system": {
@@ -1252,6 +1253,24 @@
         "keep": "Cancel",
         "confirm": "Reactivate",
         "confirming": "Reactivating…"
+      },
+      "planAssignment": {
+        "open": "Change plan",
+        "catalogUnavailable": "Plans could not be loaded. Reload the page to try again.",
+        "title": "Change {name}'s plan",
+        "planLabel": "Plan",
+        "priceLabel": "Agreed monthly price (MXN)",
+        "priceHint": "Leave this empty to use the plan's list price.",
+        "note": "Assigning the plan ends any trial in progress and does not make a charge.",
+        "cancel": "Cancel",
+        "submit": "Assign plan",
+        "submitting": "Assigning…",
+        "errors": {
+          "priceInvalid": "Enter a price between {min} and {max}, with up to two decimal places.",
+          "planInvalid": "The selected plan is no longer available. Choose another plan.",
+          "notFound": "This business no longer exists.",
+          "unavailable": "Could not assign the plan. Try again."
+        }
       },
       "errors": {
         "unavailable": "Could not change the business status. Try again.",
