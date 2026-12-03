@@ -62,15 +62,20 @@ function toPlatformBusiness(business: BackendBusiness): PlatformBusiness {
 type BackendBusinessDetail = BackendBusiness & {
   validity_months: number;
   users_count: number;
-  plan: BackendPlanSummary;
+  plan: BackendPlanSummary & { assigned_plan_key: string | null };
 };
 
-function toPlatformBusinessDetail(business: BackendBusinessDetail): PlatformBusinessDetail {
+export type PlatformBusinessDetailWithAssignment = PlatformBusinessDetail & {
+  assignedPlanKey: string | null;
+};
+
+function toPlatformBusinessDetail(business: BackendBusinessDetail): PlatformBusinessDetailWithAssignment {
   return {
     ...toPlatformBusiness(business),
     validityMonths: business.validity_months,
     usersCount: business.users_count,
     plan: toPlanSummary(business.plan),
+    assignedPlanKey: business.plan.assigned_plan_key,
   };
 }
 
@@ -91,7 +96,7 @@ export async function listBusinesses({ query, status, page }: BusinessFilters): 
 }
 
 /** Detalle de un negocio, o `null` si no existe (404 `business_not_found`). */
-export async function getPlatformBusiness(id: number): Promise<PlatformBusinessDetail | null> {
+export async function getPlatformBusiness(id: number): Promise<PlatformBusinessDetailWithAssignment | null> {
   const result = await backendCall<BackendBusinessDetail>("GET", `/platform/business/${id}`);
   if (result.ok) return toPlatformBusinessDetail(result.data);
   if (result.status === 404) return null;
@@ -116,6 +121,32 @@ export async function updateBusinessStatus(
   if (result.ok) return { ok: true };
   if (result.status === 404) return { ok: false, reason: "notFound" };
   if (result.status === 422) return { ok: false, reason: "trialNotAllowed" };
+
+  return { ok: false, reason: "unavailable" };
+}
+
+export type BusinessPlanUpdate = {
+  planId: number;
+  unitPriceCents?: number;
+};
+
+export type BusinessPlanResult =
+  | { ok: true }
+  | { ok: false; reason: "notFound" | "planInvalid" | "unavailable" };
+
+export async function updateBusinessPlan(
+  id: number,
+  { planId, unitPriceCents }: BusinessPlanUpdate,
+): Promise<BusinessPlanResult> {
+  const result = await backendCall<BackendBusinessDetail>("PATCH", `/platform/business/${id}/update`, {
+    body: {
+      plan_id: planId,
+      ...(unitPriceCents === undefined ? {} : { unit_price_cents: unitPriceCents }),
+    },
+  });
+  if (result.ok) return { ok: true };
+  if (result.status === 404) return { ok: false, reason: "notFound" };
+  if (result.code === "plan_invalid") return { ok: false, reason: "planInvalid" };
 
   return { ok: false, reason: "unavailable" };
 }

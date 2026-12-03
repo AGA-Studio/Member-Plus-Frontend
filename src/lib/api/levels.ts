@@ -33,13 +33,15 @@ export async function listLevels(): Promise<Level[]> {
   return tiers.map(toLevel);
 }
 
-type UpdateLevelInput = Pick<Level, "id" | "priceCents" | "benefits">;
+type UpdateLevelInput = Pick<Level, "id" | "name" | "tier" | "priceCents" | "benefits">;
 
 export type UpdateLevelResult = { ok: true } | { ok: false; reason: "invalid" | "unavailable" };
 
-export async function updateLevel({ id, priceCents, benefits }: UpdateLevelInput): Promise<UpdateLevelResult> {
+export async function updateLevel({ id, name, tier, priceCents, benefits }: UpdateLevelInput): Promise<UpdateLevelResult> {
   const result = await backendCall<BackendTier>("PATCH", `/tier/${id}/update`, {
     body: {
+      name,
+      finish: tier,
       price_cents: priceCents,
       discount_percent: benefits.discountPercent,
       points_per_ten: benefits.pointsPerTenPesos,
