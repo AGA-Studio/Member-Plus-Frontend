@@ -71,7 +71,7 @@ export function Dialog({
     >
       <div className="flex min-h-0 flex-col gap-5 overflow-y-auto p-6">
         <div className="flex min-h-11 items-center justify-between gap-3">
-          <h2 id={titleId} className="text-subheading text-foreground">
+          <h2 id={titleId} className="min-w-0 text-subheading text-foreground wrap-anywhere">
             {title}
           </h2>
           {dismissible ? (

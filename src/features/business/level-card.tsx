@@ -32,7 +32,9 @@ const shareClasses: Record<Tier, string> = {
   onyx: "fill-tier-onyx-solid",
 };
 
-const moneyOptions = { style: "currency", currency: "MXN", currencyDisplay: "narrowSymbol" } as const;
+const shortNameLength = 10;
+
+const moneyOptions ={ style: "currency", currency: "MXN", currencyDisplay: "narrowSymbol" } as const;
 
 export async function LevelCard({ level, sharePercent, popular }: LevelCardProps) {
   const t = await getTranslations("business.levels");
@@ -54,8 +56,15 @@ export async function LevelCard({ level, sharePercent, popular }: LevelCardProps
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
-      <header className={cx("flex min-h-32 items-start justify-between gap-3 p-5", headerClasses[level.tier])}>
-        <h2 data-text={level.name} className={cx("font-display text-display font-bold", shineClasses[level.tier])}>
+      <header className={cx("flex min-h-32 min-w-0 items-start justify-between gap-3 p-5", headerClasses[level.tier])}>
+        <h2
+          data-text={level.name}
+          className={cx(
+            "min-w-0 font-display font-bold wrap-anywhere",
+            level.name.length > shortNameLength ? "text-heading" : "text-display",
+            shineClasses[level.tier],
+          )}
+        >
           {level.name}
         </h2>
         {popular ? (
