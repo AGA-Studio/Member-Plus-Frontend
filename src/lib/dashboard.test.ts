@@ -9,23 +9,17 @@ import {
   linePath,
   niceCeiling,
   percentChange,
+  seriesFromDaily,
   sumSeries,
-  topSpenders,
-  weekdayTotals,
-  type PurchasePoint,
+  weekdayTotalsFromSeries,
 } from "./dashboard";
 
 const now = new Date(2026, 10, 18, 15, 30);
 
-function purchase(overrides: Partial<PurchasePoint>): PurchasePoint {
+function purchase(overrides: { createdAt?: string; totalCents?: number }) {
   return {
     createdAt: new Date(2026, 10, 18, 10, 0).toISOString(),
     totalCents: 10000,
-    amountCents: 12000,
-    discountCents: 2000,
-    cashbackAppliedCents: 0,
-    memberCode: "MP-1",
-    memberName: "Laura",
     ...overrides,
   };
 }
@@ -82,37 +76,50 @@ describe("carryForward", () => {
   });
 });
 
-describe("weekdayTotals", () => {
-  it("starts on Monday and groups purchases by weekday", () => {
-    const monday = new Date(2026, 10, 16, 12, 0).toISOString();
-    const sunday = new Date(2026, 10, 15, 12, 0).toISOString();
-    const totals = weekdayTotals([
-      purchase({ createdAt: monday, totalCents: 100 }),
-      purchase({ createdAt: monday, totalCents: 200 }),
-      purchase({ createdAt: sunday, totalCents: 50 }),
-    ]);
+describe("seriesFromDaily", () => {
+  it("fills the series from the summary totals and ignores days outside the window", () => {
+    const series = seriesFromDaily(
+      [
+        { date: "2026-11-18", collectedCents: 5000, count: 2 },
+        { date: "2026-11-15", collectedCents: 700, count: 1 },
+        { date: "2026-09-01", collectedCents: 99999, count: 50 },
+      ],
+      7,
+      now,
+    );
+
+    expect(series).toHaveLength(7);
+    expect(series.at(-1)).toMatchObject({ key: "2026-11-18", revenueCents: 5000, count: 2 });
+    expect(series.find((point) => point.key === "2026-11-15")).toMatchObject({
+      revenueCents: 700,
+      count: 1,
+    });
+    expect(sumSeries(series)).toEqual({ revenueCents: 5700, count: 3 });
+  });
+
+  it("keeps empty days at zero when the summary skips them", () => {
+    const series = seriesFromDaily([{ date: "2026-11-18", collectedCents: 100, count: 1 }], 7, now);
+
+    expect(series.filter((point) => point.count === 0)).toHaveLength(6);
+    expect(sumSeries(series)).toEqual({ revenueCents: 100, count: 1 });
+  });
+});
+
+describe("weekdayTotalsFromSeries", () => {
+  it("starts on Monday and groups the series by weekday", () => {
+    const series = seriesFromDaily(
+      [
+        { date: "2026-11-16", collectedCents: 300, count: 2 },
+        { date: "2026-11-15", collectedCents: 50, count: 1 },
+      ],
+      7,
+      now,
+    );
+    const totals = weekdayTotalsFromSeries(series);
 
     expect(totals.map((total) => total.weekday)).toEqual([1, 2, 3, 4, 5, 6, 0]);
     expect(totals[0]).toMatchObject({ revenueCents: 300, count: 2 });
     expect(totals[6]).toMatchObject({ revenueCents: 50, count: 1 });
-  });
-});
-
-describe("topSpenders", () => {
-  it("adds up each customer and sorts by total", () => {
-    const top = topSpenders(
-      [
-        purchase({ memberCode: "A", memberName: "Ana", totalCents: 100 }),
-        purchase({ memberCode: "B", memberName: "Beto", totalCents: 500 }),
-        purchase({ memberCode: "A", memberName: "Ana", totalCents: 450 }),
-      ],
-      2,
-    );
-
-    expect(top.map((spender) => [spender.memberCode, spender.totalCents, spender.count])).toEqual([
-      ["A", 550, 2],
-      ["B", 500, 1],
-    ]);
   });
 });
 

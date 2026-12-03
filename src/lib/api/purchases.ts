@@ -41,6 +41,20 @@ type BackendMovementPage = BackendPage<BackendMovement> & {
     collected_cents: number;
     discount_cents: number;
     cashback_used_cents: number;
+    daily?: Array<{
+      date: string;
+      count: number;
+      collected_cents: number;
+      discount_cents: number;
+      cashback_used_cents: number;
+    }>;
+    top_customers?: Array<{
+      customer_id: number;
+      code: string;
+      full_name: string;
+      count: number;
+      collected_cents: number;
+    }>;
   };
 };
 
@@ -176,12 +190,55 @@ export type MovementFilters = {
   pageSize?: number;
 };
 
-export type MovementSummary = {
+export type MovementDay = {
+  date: string;
   count: number;
   collectedCents: number;
   discountCents: number;
   cashbackUsedCents: number;
 };
+
+export type TopCustomer = {
+  customerId: string;
+  code: string;
+  fullName: string;
+  count: number;
+  collectedCents: number;
+};
+
+export type MovementSummary = {
+  count: number;
+  collectedCents: number;
+  discountCents: number;
+  cashbackUsedCents: number;
+  /** One entry per UTC day with purchases, over the whole filtered set. */
+  daily: MovementDay[];
+  /** The five customers who paid the most in the whole filtered set. */
+  topCustomers: TopCustomer[];
+};
+
+function toSummary(summary: BackendMovementPage["summary"]): MovementSummary {
+  return {
+    count: summary.count,
+    collectedCents: summary.collected_cents,
+    discountCents: summary.discount_cents,
+    cashbackUsedCents: summary.cashback_used_cents,
+    daily: (summary.daily ?? []).map((day) => ({
+      date: day.date,
+      count: day.count,
+      collectedCents: day.collected_cents,
+      discountCents: day.discount_cents,
+      cashbackUsedCents: day.cashback_used_cents,
+    })),
+    topCustomers: (summary.top_customers ?? []).map((row) => ({
+      customerId: String(row.customer_id),
+      code: row.code,
+      fullName: row.full_name,
+      count: row.count,
+      collectedCents: row.collected_cents,
+    })),
+  };
+}
 
 export async function listMovements({ query, period = defaultMovementPeriod, page, pageSize }: MovementFilters): Promise<{
   page: Page<Purchase>;
@@ -196,12 +253,7 @@ export async function listMovements({ query, period = defaultMovementPeriod, pag
 
   return {
     page: toPage(result, toPurchase),
-    summary: {
-      count: result.summary.count,
-      collectedCents: result.summary.collected_cents,
-      discountCents: result.summary.discount_cents,
-      cashbackUsedCents: result.summary.cashback_used_cents,
-    },
+    summary: toSummary(result.summary),
   };
 }
 
@@ -220,12 +272,7 @@ export async function summarizePreviousPeriod({ query, days }: PreviousWindow): 
     page_size: 1,
   });
 
-  return {
-    count: result.summary.count,
-    collectedCents: result.summary.collected_cents,
-    discountCents: result.summary.discount_cents,
-    cashbackUsedCents: result.summary.cashback_used_cents,
-  };
+  return toSummary(result.summary);
 }
 
 export type MovementExport = { ok: true; csv: string } | { ok: false; reason: "planRequired" };

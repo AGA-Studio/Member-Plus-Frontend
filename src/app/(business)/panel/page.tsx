@@ -19,16 +19,15 @@ import { cx } from "@/lib/cx";
 import {
   addDays,
   averageTicket,
-  buildDailySeries,
   carryForward,
   countIssuedBetween,
   dailyIssued,
   percentChange,
+  seriesFromDaily,
   startOfDay,
   sumSeries,
-  topSpenders,
-  weekdayTotals,
-  type PurchasePoint,
+  weekdayTotalsFromSeries,
+  type Spender,
 } from "@/lib/dashboard";
 import { formatMoney } from "@/lib/format";
 import { requirePermission } from "@/lib/session";
@@ -59,7 +58,7 @@ export default async function DashboardPage() {
   const [counts, recentMovements, history, memberPool, levels, expiringPool] = await Promise.all([
     countMembers(),
     listMovements({ period: "30d", page: 1, pageSize: listLimit }),
-    listMovements({ period: "90d", page: 1, pageSize: poolSize }),
+    listMovements({ period: "90d", page: 1, pageSize: listLimit }),
     listMembers({ page: 1, pageSize: poolSize }),
     listLevels(),
     listMembers({ status: "expiring", page: 1, pageSize: expiringPoolSize }),
@@ -71,18 +70,10 @@ export default async function DashboardPage() {
     .sort((first, second) => first.validUntil.localeCompare(second.validUntil))
     .slice(0, listLimit);
 
-  const points: PurchasePoint[] = history.page.items.map((purchase) => ({
-    createdAt: purchase.createdAt,
-    totalCents: purchase.breakdown.totalCents,
-    amountCents: purchase.breakdown.amountCents,
-    discountCents: purchase.breakdown.discountCents,
-    cashbackAppliedCents: purchase.breakdown.cashbackAppliedCents,
-    memberCode: purchase.memberCode,
-    memberName: purchase.memberName,
-  }));
-  const historyIsPartial = history.page.total > history.page.items.length;
-
-  const series = buildDailySeries(points, chartDays, now);
+  // `summary.daily` covers the whole 90-day window, so the chart no longer
+  // depends on how many rows fit in one page (a page of 500 used to be a day).
+  const series = seriesFromDaily(history.summary.daily, chartDays, now);
+  const historyIsPartial = history.summary.count > 0 && history.summary.daily.length === 0;
   const lastPeriod = series.slice(-periodDays);
   const previousPeriod = series.slice(-periodDays * 2, -periodDays);
   const previousTotals = sumSeries(previousPeriod);
@@ -161,7 +152,7 @@ export default async function DashboardPage() {
   ] as const;
   const statusTotal = membershipRows.reduce((sum, row) => sum + row.count, 0);
 
-  const weekdays = weekdayTotals(points);
+  const weekdays = weekdayTotalsFromSeries(lastPeriod);
   const bestWeekday = weekdays.reduce((best, current) => (current.revenueCents > best.revenueCents ? current : best));
   const weekdayDate = (weekday: number) => new Date(2024, 0, weekdayAnchor + ((weekday + 6) % 7));
   const weekdayData: BarDatum[] = weekdays.map((day) => ({
@@ -179,7 +170,12 @@ export default async function DashboardPage() {
     { key: "cashback", cents: summary.cashbackUsedCents, bar: "fill-warning" },
   ] as const;
 
-  const spenders = topSpenders(points, listLimit);
+  const spenders: Spender[] = history.summary.topCustomers.map((row) => ({
+    memberCode: row.code,
+    memberName: row.fullName,
+    totalCents: row.collectedCents,
+    count: row.count,
+  }));
 
   const formatDate = (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short" });
   const formatTime = (iso: string) =>
