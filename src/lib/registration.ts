@@ -1,5 +1,3 @@
-import type { Plan } from "./domain";
-
 export type RegistrationValues = {
   businessName: string;
   adminName: string;
@@ -35,8 +33,6 @@ export const registrationFieldOrder = [
   "acceptsPrivacy",
 ] as const;
 
-const hiddenSignUpPlanKeys: readonly string[] = ["counter"];
-
 export const passwordMinLength = 8;
 const passwordMaxLength = 128;
 const nameMinLength = 2;
@@ -46,10 +42,6 @@ const rateLimitFallbackMinutes = 60;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const personNamePattern = /^[\p{L} \-'’]+$/u;
 const letterPattern = /\p{L}/gu;
-
-export function canSignUpFor(plan: Pick<Plan, "key">): boolean {
-  return !hiddenSignUpPlanKeys.includes(plan.key);
-}
 
 export function collapseSpaces(value: string): string {
   return value.normalize("NFC").trim().split(/\s+/).join(" ");

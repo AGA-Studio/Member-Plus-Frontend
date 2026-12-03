@@ -3,6 +3,7 @@ import { TenantTheme } from "@/components/ui/tenant-theme";
 import { CashierHeader } from "@/features/cashier/cashier-header";
 import { PlanAccessProvider } from "@/features/plans/plan-access";
 import { getPlanAccess } from "@/lib/api/plan-access";
+import { brandingAllowed } from "@/lib/plan";
 import { requireCounter } from "@/lib/session";
 import { tenantThemeClassName } from "@/lib/tenant-theme";
 
@@ -12,7 +13,10 @@ export default async function CashierLayout({ children }: LayoutProps<"/caja">) 
 
   return (
     <div className={`${tenantThemeClassName} flex h-dvh flex-col overflow-hidden bg-background`}>
-      <TenantTheme color={user.businessPrimaryColor} foreground={user.businessPrimaryForeground} />
+      <TenantTheme
+        color={brandingAllowed(user.plan) ? user.businessPrimaryColor : null}
+        foreground={brandingAllowed(user.plan) ? user.businessPrimaryForeground : null}
+      />
       <PlanAccessProvider access={planAccess} canManagePlan={false}>
         <CashierHeader />
       </PlanAccessProvider>

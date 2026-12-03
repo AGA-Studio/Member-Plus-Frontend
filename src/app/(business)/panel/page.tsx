@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Banknote, ChevronRight, ShoppingBag, Tag, Users } from "lucide-react";
+import { Banknote, ChevronRight, Lock, ShoppingBag, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -19,16 +19,15 @@ import { cx } from "@/lib/cx";
 import {
   addDays,
   averageTicket,
-  buildDailySeries,
   carryForward,
   countIssuedBetween,
   dailyIssued,
   percentChange,
+  seriesFromDaily,
   startOfDay,
   sumSeries,
-  topSpenders,
-  weekdayTotals,
-  type PurchasePoint,
+  weekdayTotalsFromSeries,
+  type Spender,
 } from "@/lib/dashboard";
 import { formatMoney } from "@/lib/format";
 import { requirePermission } from "@/lib/session";
@@ -53,13 +52,18 @@ export default async function DashboardPage() {
   await connection();
   const user = await requirePermission("business.manage");
   const t = await getTranslations("business.dashboard");
+  const locks = await getTranslations("plans.locks");
   const format = await getFormatter();
   const now = new Date();
+  // The API clamps movements and summaries to the plan's `history_days`, so
+  // the days past it arrive empty and the chart marks them instead of drawing
+  // a run of zeroes that reads as "no sales".
+  const planDays = user.plan?.historyDays ?? null;
 
   const [counts, recentMovements, history, memberPool, levels, expiringPool] = await Promise.all([
     countMembers(),
     listMovements({ period: "30d", page: 1, pageSize: listLimit }),
-    listMovements({ period: "90d", page: 1, pageSize: poolSize }),
+    listMovements({ period: "90d", page: 1, pageSize: listLimit }),
     listMembers({ page: 1, pageSize: poolSize }),
     listLevels(),
     listMembers({ status: "expiring", page: 1, pageSize: expiringPoolSize }),
@@ -71,18 +75,10 @@ export default async function DashboardPage() {
     .sort((first, second) => first.validUntil.localeCompare(second.validUntil))
     .slice(0, listLimit);
 
-  const points: PurchasePoint[] = history.page.items.map((purchase) => ({
-    createdAt: purchase.createdAt,
-    totalCents: purchase.breakdown.totalCents,
-    amountCents: purchase.breakdown.amountCents,
-    discountCents: purchase.breakdown.discountCents,
-    cashbackAppliedCents: purchase.breakdown.cashbackAppliedCents,
-    memberCode: purchase.memberCode,
-    memberName: purchase.memberName,
-  }));
-  const historyIsPartial = history.page.total > history.page.items.length;
-
-  const series = buildDailySeries(points, chartDays, now);
+  // `summary.daily` covers the whole 90-day window, so the chart no longer
+  // depends on how many rows fit in one page (a page of 500 used to be a day).
+  const series = seriesFromDaily(history.summary.daily, chartDays, now);
+  const historyIsPartial = history.summary.count > 0 && history.summary.daily.length === 0;
   const lastPeriod = series.slice(-periodDays);
   const previousPeriod = series.slice(-periodDays * 2, -periodDays);
   const previousTotals = sumSeries(previousPeriod);
@@ -161,7 +157,7 @@ export default async function DashboardPage() {
   ] as const;
   const statusTotal = membershipRows.reduce((sum, row) => sum + row.count, 0);
 
-  const weekdays = weekdayTotals(points);
+  const weekdays = weekdayTotalsFromSeries(lastPeriod);
   const bestWeekday = weekdays.reduce((best, current) => (current.revenueCents > best.revenueCents ? current : best));
   const weekdayDate = (weekday: number) => new Date(2024, 0, weekdayAnchor + ((weekday + 6) % 7));
   const weekdayData: BarDatum[] = weekdays.map((day) => ({
@@ -179,7 +175,12 @@ export default async function DashboardPage() {
     { key: "cashback", cents: summary.cashbackUsedCents, bar: "fill-warning" },
   ] as const;
 
-  const spenders = topSpenders(points, listLimit);
+  const spenders: Spender[] = history.summary.topCustomers.map((row) => ({
+    memberCode: row.code,
+    memberName: row.fullName,
+    totalCents: row.collectedCents,
+    count: row.count,
+  }));
 
   const formatDate = (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short" });
   const formatTime = (iso: string) =>
@@ -221,7 +222,20 @@ export default async function DashboardPage() {
               series={series.map((point) => ({ key: point.key, revenueCents: point.revenueCents, count: point.count }))}
               ranges={[7, 30, 90]}
               initialRange={30}
+              planDays={planDays}
             />
+            {planDays !== null && planDays < chartDays ? (
+              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                <Lock aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
+                {t("chart.planNote", { days: planDays })}
+                <Link
+                  href="/plan"
+                  className="font-semibold text-primary-text underline-offset-4 transition-transform duration-150 ease-out hover:underline active:scale-97"
+                >
+                  {locks("viewPlans")}
+                </Link>
+              </p>
+            ) : null}
           </DashCard>
         </InView>
 

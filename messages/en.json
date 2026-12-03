@@ -150,6 +150,7 @@
       "history": "{days, number} days of transaction history",
       "historyFull": "Full transaction history",
       "images": "Logo and customer photos",
+      "branding": "Your own interface color",
       "exports": "Export transactions"
     },
     "privacyNotice": "Member+, located in Tijuana, Baja California, Mexico, processes your name, email, password and your business details to create your account and provide the service. It does not use them for advertising or sell them. To limit their use, submit your request to Neyzer Toledo. The full notice is in the checkbox link.",
@@ -381,7 +382,11 @@
         "rangeGroup": "Chart period",
         "chart": "Sales per day chart",
         "empty": "There are no sales in this period yet.",
-        "partial": "Showing the latest {count} purchases."
+        "partial": "Showing the latest {count} purchases.",
+        "totalLimited": "Collected in the last {days, number} days (your plan)",
+        "lockedBand": "Plan of {days, number} days",
+        "lockedTooltip": "Outside your plan",
+        "planNote": "Your plan keeps {days, number} days of history."
       },
       "levels": {
         "title": "Customers by level",
@@ -1050,6 +1055,7 @@
       "history": "{days, number} days of activity history",
       "historyFull": "Full activity history",
       "images": "Logo and photos",
+      "branding": "Your own interface color",
       "exports": "Download activity as CSV",
       "excluded": "{feature} (not included)"
     },
@@ -1089,6 +1095,7 @@
         "devices": "Readers",
         "history": "History",
         "images": "Logo and photos",
+        "branding": "Own color",
         "exports": "CSV download",
         "ai": "Membi, AI assistant"
       },
@@ -1117,6 +1124,7 @@
         "usersOver": "You have {used, number} active users and the plan allows {limit, number}. None are deleted, but you will not be able to create more.",
         "imagesLost": "You will no longer be able to upload a logo or photos.",
         "exportsLost": "You will no longer be able to download transactions.",
+        "brandingLost": "Your interface goes back to Member+ blue. Your color is kept and comes back if you return to a paid plan.",
         "historyShorter": "You will see fewer days of transaction history."
       },
       "failures": {
@@ -1142,6 +1150,7 @@
       "messages": {
         "images": "Uploading photos and logo is not in your plan.",
         "exports": "CSV export is not in your plan.",
+        "branding": "Changing your interface color is not in your plan.",
         "ai": "Membi, the AI assistant, is not in your plan.",
         "customers": "You reached your plan's customer limit.",
         "users": "You reached your plan's user limit."
